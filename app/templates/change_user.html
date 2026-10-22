@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}เลือกชื่อผู้บันทึกข้อมูล — srtcheck_report{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>เลือกชื่อผู้บันทึกข้อมูล</h1><p>เลือกชื่อเพื่อแสดงรายการประกาศของผู้บันทึกในวันนี้</p></div></div>
+<section class="panel" style="max-width:560px">
+  <p class="muted">ชื่อที่เลือกเป็นการระบุตัวเองในเครื่องนี้ ไม่ใช่การยืนยันตัวตน</p>
+  <form method="post" action="{% url 'select_user' %}">
+    {% csrf_token %}
+    <label for="employee_id">ชื่อผู้บันทึกข้อมูล
+      <select id="employee_id" name="employee_id" required>
+        <option value="">เลือกชื่อ</option>
+        {% for user in users %}<option value="{{ user.id }}" {% if user.id == selected_user.id %}selected{% endif %}>{{ user.display_name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">เข้าสู่หน้าข้อมูลวันนี้</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}บันทึกของตัวเอง — srtcheck_report{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">MY RECORDS</div><h1>บันทึกของ {{ selected_user.display_name }}</h1><p>เรียงวันที่เก่าไปใหม่ และจำนวนประกาศจากน้อยไปมากในแต่ละวัน</p></div></div>
+{% if groups %}<nav class="history-pages" aria-label="เลือกหน้าบันทึก">
+  <span class="muted">หน้า {{ page_obj.number }} จาก {{ page_obj.paginator.num_pages }}</span>
+  <form method="get" class="history-page-form"><label for="history-page">ไปหน้า</label><input id="history-page" name="page" type="number" min="1" max="{{ page_obj.paginator.num_pages }}" value="{{ page_obj.number }}" required><button type="submit">ไป</button></form>
+</nav>{% endif %}
+{% for group in page_obj %}
+<section class="panel history-day" aria-labelledby="day-{{ forloop.counter }}">
+  <div class="panel-header"><h2 id="day-{{ forloop.counter }}">{{ group.label }}</h2><div class="history-day-counts"><span class="badge">วันนี้ {{ group.rows|length }} รายการ</span>{% if forloop.first %}<strong class="history-total">บันทึกรวมทั้งหมด {{ total_days }} วัน {{ total_records }} รายการ</strong>{% endif %}</div></div>
+  <div class="table-scroll"><table class="history-table"><thead><tr><th>จำนวนประกาศ</th><th>เลขขบวน</th><th>PID</th><th>เวลาแจ้งประกาศ</th><th>กลุ่ม</th><th>สาย</th><th>ชีต / แถว</th><th>Google Sheets</th></tr></thead><tbody>
+    {% for row in group.rows %}<tr>
+      <td>{{ row.cells.C|default:"—" }}</td><td>{{ row.cells.D|default:"—" }}</td><td class="source-text">{{ row.cells.E|default:"—"|linebreaksbr }}</td><td>{{ row.cells.F|default:"—" }}</td><td>{{ row.cells.G|default:"—" }}</td><td>{{ row.cells.H|default:"—" }}</td>
+      <td>{{ row.sheet_title }} · {{ row.row_number }}{% if row.date_reason %}<small class="muted">วันที่ในคอลัมน์ B ไม่ถูกต้อง</small>{% endif %}</td>
+      <td><a class="button secondary row-source-link" href="{{ row.source_url }}" target="_blank" rel="noopener noreferrer" aria-label="เปิดแถว {{ row.row_number }} ใน Google Sheets">ดูในชีต ↗</a></td>
+    </tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% empty %}<section class="panel empty" role="status">ยังไม่มีบันทึกของ {{ selected_user.display_name }} ในฐานข้อมูล</section>{% endfor %}
+{% if groups %}<nav class="history-pages history-pages-bottom" aria-label="เปลี่ยนหน้าบันทึก">
+  {% if page_obj.has_previous %}<a class="button secondary" href="?page={{ page_obj.previous_page_number }}">← ก่อนหน้า</a>{% endif %}
+  <span class="muted">หน้า {{ page_obj.number }} จาก {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a class="button secondary" href="?page={{ page_obj.next_page_number }}">ถัดไป →</a>{% endif %}
+</nav>{% endif %}
+{% endblock %}

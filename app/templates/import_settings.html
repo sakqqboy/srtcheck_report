@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}ตั้งค่าการนำเข้าข้อมูล — srtcheck_report{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">GOOGLE SHEETS</div><h1>ตั้งค่าการนำเข้าข้อมูล</h1><p>กำหนดลิงก์ของชีตที่ใช้ในเดือนปัจจุบัน</p></div></div>
+
+<section class="panel"><div class="panel-header"><div><h2>URL สำหรับนำเข้าข้อมูล</h2><span class="muted">เมื่อเปลี่ยนเดือน ให้วาง URL ของชีตเดือนใหม่ที่มี gid ของแท็บ</span></div></div>
+  <form class="source-url-form" method="post" action="{% url 'save_source_url' %}">{% csrf_token %}<input type="hidden" name="expected_version" value="{{ source_setting.lock_version|default:0 }}"><label for="source_url">ลิงก์ Google Sheets<input id="source_url" name="source_url" type="url" required maxlength="500" placeholder="https://docs.google.com/spreadsheets/d/.../edit?gid=..." value="{{ source_setting.url|default:'' }}"></label><button type="submit">บันทึก URL</button></form>
+</section>
+{% endblock %}

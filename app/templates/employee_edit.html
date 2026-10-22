@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}แก้ไขผู้บันทึก — srtcheck_report{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">EMPLOYEE</div><h1>แก้ไขผู้บันทึก</h1><p>{{ employee.display_name }}</p></div><a class="button secondary" href="{% url 'employees_index' %}">กลับรายชื่อ</a></div>
+<section class="panel" style="max-width:700px">
+  <form method="post" action="{% url 'employees_edit' employee.id %}">
+    {% csrf_token %}{{ form.non_field_errors }}{{ form.expected_version }}{{ form.expected_version.errors }}
+    <div>{{ form.display_name.label_tag }}{{ form.display_name }}{{ form.display_name.errors }}</div>
+    <div>{{ form.aliases.label_tag }}{{ form.aliases }}{{ form.aliases.errors }}</div>
+    <label class="checkbox-label">{{ form.active }} เปิดใช้งาน</label>{{ form.active.errors }}
+    <div class="heading-actions"><button type="submit">บันทึกการแก้ไข</button><a class="button secondary" href="{% url 'employees_edit' employee.id %}">โหลดข้อมูลล่าสุด</a></div>
+  </form>
+  <p class="muted">ชื่อใน Google Sheets ใช้ผูกข้อมูลกับผู้บันทึกหนึ่งคน ส่วนหน้ารายการวันนี้ยังเทียบคอลัมน์ A กับชื่อผู้บันทึกตรงตัว การแก้ชื่อไม่แก้ข้อความต้นทางหรือไฟล์รายงานที่ออกแล้ว</p>
+</section>
+{% endblock %}

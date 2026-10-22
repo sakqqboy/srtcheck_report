@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}จัดการผู้ใช้งาน — srtcheck_report{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">EMPLOYEES</div><h1>จัดการผู้ใช้งาน</h1><p>เพิ่ม แก้ไข และจัดการรายชื่อผู้บันทึกข้อมูลที่ใช้เลือกในระบบ</p></div><a class="button" href="#employee-create">เพิ่มผู้บันทึก</a></div>
+<section class="panel">
+  <div class="panel-header"><h2>รายชื่อผู้บันทึก</h2><span class="badge">{{ employees|length }} คน</span></div>
+  <p class="muted">การลบจะปิดใช้งานและซ่อนชื่อจากตัวเลือก โดยเก็บประวัติรายงานไว้ สามารถคืนค่าได้</p>
+  {% if employees %}<div class="table-scroll"><table class="employees-table">
+    <thead><tr><th>ชื่อผู้บันทึก</th><th>ชื่อใน Google Sheets</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+    <tbody>{% for employee in employees %}<tr>
+      <td><a href="{% url 'employees_edit' employee.id %}"><strong>{{ employee.display_name }}</strong></a>{% if employee.id == selected_user.id %}<small class="muted"> · ผู้ใช้งานปัจจุบัน</small>{% endif %}</td>
+      <td>{% for alias in employee.employeealias_set.all %}<div>{{ alias.raw_name_normalized }}{% if alias.verified_by == 'synthetic_fixture' %} <span class="badge">ข้อมูลจำลอง</span>{% endif %}</div>{% empty %}—{% endfor %}</td>
+      <td><span class="badge {% if employee.active %}badge-green{% endif %}">{% if employee.active %}เปิดใช้งาน{% else %}ปิดใช้งาน{% endif %}</span></td>
+      <td><div class="heading-actions"><a class="button secondary" href="{% url 'employees_edit' employee.id %}">แก้ไข</a>
+        {% if employee.active %}<form method="post" action="{% url 'employees_archive' employee.id %}">{% csrf_token %}<input type="hidden" name="expected_version" value="{{ employee.lock_version }}"><button type="submit" class="secondary" aria-label="ลบ {{ employee.display_name }} จากรายชื่อ">ลบจากรายชื่อ</button></form>
+        {% else %}<form method="post" action="{% url 'employees_restore' employee.id %}">{% csrf_token %}<input type="hidden" name="expected_version" value="{{ employee.lock_version }}"><button type="submit" aria-label="คืนค่า {{ employee.display_name }}">คืนค่า</button></form>{% endif %}
+      </div></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>{% else %}<div class="empty">ยังไม่มีรายชื่อผู้บันทึก</div>{% endif %}
+</section>
+<section class="panel" id="employee-create" style="max-width:640px"><h2>เพิ่มผู้บันทึก</h2>
+  <form method="post" action="{% url 'employees_add' %}">{% csrf_token %}{{ form.as_p }}<button type="submit">เพิ่มชื่อ</button></form>
+  <p class="muted">เพื่อแสดงรายการวันนี้ ชื่อผู้บันทึกต้องตรงกับคอลัมน์ A ใน Google Sheets ชื่อที่เลือกไม่ใช่การยืนยันตัวตน</p>
+</section>
+{% endblock %}

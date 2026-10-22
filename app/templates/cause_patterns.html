@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}สถิติสาเหตุจากประกาศ{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'cause_patterns.css' %}?v=20261021-statistics">{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>สถิติสาเหตุจากประกาศ</h1>
+  <p>นำข้อความในคอลัมน์ E ตั้งแต่หลัง “เนื่องจาก” จนถึงก่อนคำว่า “Train” มาเทียบกับรหัสในคอลัมน์ G ความหมายรหัสมาจาก F3:G8 ของชีตที่อ่านในแต่ละรอบ</p>
+  <p>การสั่งเก็บอ่านทุกแถวรายการของทุกผู้บันทึกจากชีตล่าสุด และไม่แก้ Google Sheets</p>
+  {% if source_setting %}
+  <p>ชีตปัจจุบัน: <a href="{{ source_setting.url }}" target="_blank" rel="noopener">เปิดต้นทาง</a> (gid {{ source_setting.sheet_id }})</p>
+  <form method="post" action="{% url 'cause_patterns_collect' %}">{% csrf_token %}
+    <input type="hidden" name="expected_version" value="{{ source_setting.lock_version }}">
+    <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+    <button type="submit">อ่านชีตล่าสุดและเก็บข้อมูล</button>
+  </form>
+  {% else %}<p>กรุณาตั้งค่า URL ชีตก่อน</p>{% endif %}
+  <p class="cause-note">ระบบจะเก็บข้อมูลเมื่อกดปุ่มเท่านั้น การเปลี่ยนช่วงเวลาข้างล่างใช้ข้อมูลที่เก็บไว้และไม่อ่านชีตใหม่</p>
+</section>
+
+{% if latest %}
+<section class="card">
+  <h2>เลือกช่วงเวลาสถิติ</h2>
+  <form method="get" class="cause-filter-form">
+    <label>ช่วงเวลา
+      <select name="period">
+        <option value="month" {% if statistics.period == "month" %}selected{% endif %}>รายเดือน</option>
+        <option value="year" {% if statistics.period == "year" %}selected{% endif %}>รายปี</option>
+        <option value="all" {% if statistics.period == "all" %}selected{% endif %}>ทั้งหมดที่เก็บไว้</option>
+      </select>
+    </label>
+    <label>ปี พ.ศ.
+      <select name="year">{% for option in statistics.year_options %}<option value="{{ option.value }}" {% if option.value == statistics.selected_year %}selected{% endif %}>{{ option.label }}</option>{% endfor %}</select>
+    </label>
+    <label>เดือน
+      <select name="month">{% for option in statistics.month_options %}<option value="{{ option.value }}" {% if option.value == statistics.selected_month %}selected{% endif %}>{{ option.label }}</option>{% endfor %}</select>
+    </label>
+    <button type="submit">แสดงสถิติ</button>
+  </form>
+  <h3>{{ statistics.period_label }}</h3>
+  <div class="cause-totals">
+    <div><strong>{{ statistics.selected_rows }}</strong><span>รายการในช่วงเวลา</span></div>
+    <div><strong>{{ statistics.reason_rows }}</strong><span>คู่รหัสและสาเหตุที่อ่านได้</span></div>
+    <div><strong>{{ statistics.unknown_codes }}</strong><span>รายการที่รหัสไม่ทราบ</span></div>
+    <div><strong>{{ statistics.source_count }}</strong><span>แท็บที่เก็บล่าสุด</span></div>
+  </div>
+  <p class="cause-note">นับหนึ่งแถวต่อหนึ่งรายการ ใช้รอบล่าสุดของแต่ละแท็บเพื่อไม่ให้นับซ้ำเมื่อกดเก็บหลายครั้ง ข้อความสาเหตุที่ต่างกันนับแยกกัน โดยรวมเฉพาะช่องว่างที่ต่างกัน</p>
+  {% if statistics.unknown_dates %}<p class="cause-note">มี {{ statistics.unknown_dates }} แถวที่อ่านวันที่ใน B ไม่ได้ จึงไม่รวมในตัวกรองรายเดือน/รายปี</p>{% endif %}
+</section>
+
+<div class="cause-code-grid">
+  {% for group in statistics.groups %}
+  <section class="card cause-code-card">
+    <div class="cause-code-heading"><span class="cause-code-badge">{{ group.code }}</span><div><h2>{{ group.label }}</h2><p>{{ group.total }} รายการ · ระบุสาเหตุ {{ group.known }} · ไม่พบสาเหตุ {{ group.without_reason }}</p></div></div>
+    {% if group.top_reasons %}
+    <ol class="cause-reasons">
+      {% for reason in group.top_reasons %}<li><div class="cause-reason-line"><span>{{ reason.text }}</span><strong>{{ reason.count }} ครั้ง</strong></div><div class="cause-bar"><span style="width:{{ reason.percent }}%"></span></div><small>{{ reason.percent }}% ของรายการที่อ่านสาเหตุได้ในรหัสนี้</small></li>{% endfor %}
+    </ol>
+    {% if group.more_reasons %}<details class="cause-more"><summary>ดูอีก {{ group.more_reasons|length }} สาเหตุ</summary><ol class="cause-reasons">{% for reason in group.more_reasons %}<li><div class="cause-reason-line"><span>{{ reason.text }}</span><strong>{{ reason.count }} ครั้ง</strong></div><div class="cause-bar"><span style="width:{{ reason.percent }}%"></span></div><small>{{ reason.percent }}%</small></li>{% endfor %}</ol></details>{% endif %}
+    {% else %}<p>ยังไม่มีข้อความสาเหตุที่อ่านได้ในช่วงนี้</p>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+
+<section class="card">
+  <h2>รอบเก็บข้อมูลล่าสุด</h2>
+  <p>{{ latest.completed_at|date:"d/m/Y H:i:s" }} · {{ latest.observation_count }} รายการ · อ่านถึงแถว {{ latest.last_scanned_row }}</p>
+  <p class="cause-note">หน้าสถิติคำนวณจากข้อความ E ที่เก็บไว้ด้วยกติกาปัจจุบัน จึงแสดงรอบที่เก็บก่อนแก้กติกาได้โดยไม่เปลี่ยนข้อมูลดิบ</p>
+  <h3>ความหมายรหัสของรอบล่าสุด</h3>
+  <table><thead><tr><th>รหัส</th><th>ความหมาย</th><th>พิกัดต้นทาง</th></tr></thead><tbody>{% for item in codes %}<tr><td>{{ item.code }}</td><td>{{ item.label }}</td><td>{{ item.code_cell }}, {{ item.label_cell }}</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endif %}
+
+<section class="card"><h2>ประวัติการสั่งเก็บ</h2><table><thead><tr><th>เวลา</th><th>จำนวนรายการ</th><th>gid</th></tr></thead><tbody>{% for run in runs %}<tr><td>{{ run.completed_at|date:"d/m/Y H:i:s" }}</td><td>{{ run.observation_count }}</td><td>{{ run.sheet_id }}</td></tr>{% empty %}<tr><td colspan="3">ยังไม่เคยสั่งเก็บ</td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}

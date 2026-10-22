@@ -1,0 +1,23 @@
+{% load static %}
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171717">
+  <title>{% block title %}srtcheck_report{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'style.css' %}?v=20261020-web-fonts">
+  {% block extra_head %}{% endblock %}
+</head>
+<body><div class="app-shell no-sidebar">
+  <div class="main-column"><header class="topbar">
+    <a class="topbar-brand" href="{% if selected_user %}{% url 'sources_page' %}{% else %}{% url 'change_user' %}{% endif %}"><span class="brand-mark">S</span><strong>srtcheck report</strong></a>
+    <div class="topbar-spacer"></div>
+    {% if selected_user %}<span class="user-chip"><span class="avatar">{{ selected_user.display_name|slice:':1' }}</span>{{ selected_user.display_name }}</span>
+    <details class="header-menu"><summary aria-label="เปิดเมนู">เมนู <span aria-hidden="true">▾</span></summary><div class="header-menu-panel"><a href="{% url 'my_records' %}">เรียกดูบันทึกของตัวเอง</a><a href="{% url 'import_settings' %}">ตั้งค่าการนำเข้าข้อมูล</a><a href="{% url 'train_catalog' %}">ดูสายรถไฟและขบวน</a><a href="{% url 'employees_index' %}">จัดการผู้ใช้งาน</a>{% if selected_user.display_name == "เคณ" %}<a href="{% url 'cause_patterns_index' %}">จัดการข้อมูลสาเหตุเพื่อการคาดการณ์</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">ออกจากระบบ</button></form></div></details>{% endif %}
+  </header>
+    <main class="page-wrap">{% for message in messages %}<div class="flash flash-{{ message.tags|default:'info' }}" role="status"><span aria-hidden="true">•</span>{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
+    <footer class="site-footer">srtcheck_report <span>•</span> local only <span>•</span> Google Sheets ต้นทางไม่ถูกแก้ไข</footer>
+  </div>
+</div></body></html>
