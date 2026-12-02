@@ -1,3 +1,25 @@
 node_modules/
 dist/
 *.log
+
+# Local configuration and private runtime data
+.env
+.env.*
+!.env.example
+.local/
+private/
+output/
+
+# Python environments and generated caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Personal account export, unrelated to application source
+/tools/123.html

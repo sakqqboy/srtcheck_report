@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}แปลประกาศ PID — srtcheck_report{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'pid_translate.css' %}?v=1"><script src="{% static 'pid_translate.js' %}?v=1" defer></script><script src="{% static 'translation_copy.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="page-heading translate-heading"><div><div class="eyebrow">PID TRANSLATOR</div><h1>แปลประกาศ PID</h1><p>เรียบเรียงภาษาไทยเป็นอังกฤษให้กระชับ สุภาพ และเหมาะกับจอประกาศ</p></div><a class="button secondary" href="{% url 'sources_page' %}">กลับหน้ารายการ</a></div>
+<div class="translation-context"><span class="translation-language">ไทย <span aria-hidden="true">→</span> English</span><span>คลังชื่อสถานี {{ station_count }} คู่ · ศัพท์ รฟท. และ masterdata</span><span class="translation-status {% if ai_ready %}is-ready{% endif %}">{% if ai_ready %}AI ตั้งค่าแล้ว{% else %}AI รอตั้งค่า{% endif %}</span></div>
+{% if not ai_ready %}<details class="translation-setup"><summary>ยังไม่ได้ตั้งค่า AI · ใช้แบบประกาศในเครื่องได้ก่อน</summary><p>ผู้ดูแลตั้ง <code>OPENAI_API_KEY</code> และ <code>PID_TRANSLATION_MODEL</code> ใน environment ฝั่งเซิร์ฟเวอร์แล้วเริ่มเว็บใหม่ ไม่ต้องกรอกคีย์ในหน้าเว็บหรือส่งในแชต ดูวิธีตั้งค่าใน README ของโครงการ</p></details>{% endif %}
+{% if translation_error %}<div class="flash flash-error" role="alert">{{ translation_error }}</div>{% endif %}
+<div class="translation-grid">
+  <section class="panel translation-input"><div class="panel-header"><h2><span class="language-tag">TH</span>ข้อความภาษาไทย</h2><span class="muted">ต้นฉบับของคุณ</span></div>
+    <form method="post" action="{% url 'pid_translate' %}" id="translation-form">{% csrf_token %}
+      <label class="sr-only" for="{{ form.thai_text.id_for_label }}">{{ form.thai_text.label }}</label>{{ form.thai_text }}
+      <div class="translation-input-meta"><span id="translation-input-help">ระบุเลขขบวน สถานี เวลา และสาเหตุให้ครบตามประกาศจริง</span><span><span id="translation-count">0</span> / 3,000</span></div>
+      <div id="translation-input-errors" role="alert">{{ form.thai_text.errors }}</div>
+      <div class="translation-examples"><span>ลองข้อความตัวอย่าง</span>{% for label, text in examples %}<button type="button" class="example-chip" data-example="{{ text }}">{{ label }}</button>{% endfor %}</div>
+      <div class="translation-actions"><button type="submit" name="engine" value="ai"{% if not ai_ready %} disabled aria-describedby="ai-unavailable"{% endif %}>แปลด้วย AI <span aria-hidden="true">→</span></button>{% if offline_ready %}<button type="submit" name="engine" value="offline">แปลด้วยตัวแปลในเครื่อง</button>{% endif %}<button type="submit" name="engine" value="local" class="secondary">แปลด้วยคลังในเครื่อง</button><a class="translation-clear" href="{% url 'pid_translate' %}">ล้างข้อความ</a></div>
+      {% if not ai_ready %}<p id="ai-unavailable" class="translation-help">AI ยังไม่พร้อมจนกว่าจะตั้ง API key · คลังในเครื่องรองรับแบบประกาศล่าช้าที่มีชื่อสถานีและสาเหตุครบ</p>{% endif %}
+      <p class="translation-privacy">เมื่อกดแปลด้วย AI ข้อความที่กรอกและศัพท์อ้างอิงที่ตรงกันจะส่งไป OpenAI เพื่อแปล</p>
+      <p id="translation-progress" role="status" aria-live="polite" hidden>กำลังเรียบเรียงคำแปล กรุณารอสักครู่…</p>
+    </form>
+  </section>
+  <section class="panel translation-output" aria-labelledby="translation-output-heading"><div class="panel-header"><h2 id="translation-output-heading"><span class="language-tag">EN</span>คำแปลภาษาอังกฤษ</h2>{% if result.text %}<button type="button" class="secondary copy-draft" data-copy-target="english-draft"{% if not result.copy_allowed %} disabled{% endif %}>คัดลอกคำแปล</button>{% endif %}</div>
+    {% if result.text %}<p id="translation-stale" class="translation-warnings" role="status" hidden>ต้นฉบับเปลี่ยนแล้ว กรุณากดแปลอีกครั้งเพื่อให้คำแปลตรงกับข้อความปัจจุบัน</p>{% endif %}
+    {% if result.text %}<span class="translation-draft-badge">ร่างสำหรับตรวจทาน · {% if result.engine == 'ai' %}AI{% else %}คลังในเครื่อง{% endif %}</span><div class="english-draft" id="english-draft" lang="en">{{ result.text }}</div><p class="translation-help">แปลเมื่อ {{ result.generated_at|date:"d/m/Y H:i" }} · ตรวจข้อความก่อนนำไปประกาศ</p>
+    {% elif result %}<div class="translation-empty"><span aria-hidden="true">…</span><h3>ต้องระบุรายละเอียดเพิ่ม</h3><p>ยังสร้างคำแปลที่รักษาความหมายครบไม่ได้ ดูข้อสังเกตด้านล่างแล้วปรับต้นฉบับ</p></div>
+    {% else %}<div class="translation-empty"><span aria-hidden="true">TH <b>→</b> EN</span><h3>คำแปลของคุณจะแสดงที่นี่</h3><p>กรอกประกาศภาษาไทย หรือเลือกตัวอย่าง<br>แล้วกดวิธีแปลที่ต้องการ</p></div>{% endif %}
+    {% if result.warnings %}<div class="translation-warnings" role="alert"><strong>จุดที่ต้องตรวจทาน</strong><ul>{% for warning in result.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>{% if result.text and not result.copy_allowed %}<p>ปุ่มคัดลอกพักไว้ เนื่องจากพบสาระที่ตรวจเทียบได้ไม่ครบตรงกัน</p>{% endif %}</div>{% endif %}
+    {% if result.checks %}<details class="translation-checks"><summary>ผลเทียบข้อมูลบางส่วน {{ result.checks|length }} ข้อ</summary><ul>{% for check in result.checks %}<li>{{ check }}</li>{% endfor %}</ul><p>การเทียบนี้ไม่รับรองความหมายทั้งหมดหรือข้อเท็จจริงการเดินรถ</p></details>{% endif %}
+  </section>
+</div>
+{% if result.text %}<section class="pid-preview" aria-label="ตัวอย่างข้อความบนจอ PID"><div class="pid-preview-top"><span>ตัวอย่างบนจอ PID</span><span>ร่างข้อความ · ไม่เชื่อมต่อจอจริง</span></div><div class="pid-preview-text" lang="en">{{ result.text }}</div></section>{% endif %}
+{% if result.terms %}<section class="panel translation-glossary"><div class="panel-header"><h2>คำศัพท์ที่ใช้ประกอบการแปล</h2><span class="muted">{{ result.terms|length }} รายการ</span></div><div class="table-scroll"><table><thead><tr><th>คำในต้นฉบับ</th><th>คำเต็มภาษาไทย</th><th>ภาษาอังกฤษอ้างอิง</th><th>ที่มา</th></tr></thead><tbody>{% for term in result.terms %}<tr><td>{{ term.thai }}</td><td>{{ term.thai_full }}</td><td lang="en">{{ term.english }}</td><td>{% if term.source_url %}<a href="{{ term.source_url }}" target="_blank" rel="noopener noreferrer">{{ term.source_label }} ↗</a>{% else %}{{ term.source_label }}{% endif %}{% if term.source_cells %}<small>{{ term.source_sheet }} · {{ term.source_cells|join:", " }}<br>อ่านเมื่อ {{ term.read_at }}</small>{% endif %}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+<p class="translation-footnote">คำแปลเป็นข้อเสนอให้คนตรวจทาน ยังไม่ใช่สำนวนที่ รฟท. รับรอง · ไม่บันทึกเป็นรายงาน ไม่แก้ Google Sheets และไม่ส่งข้อความไปจอจริง</p>
+{% endblock %}

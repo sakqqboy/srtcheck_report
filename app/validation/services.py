@@ -64,6 +64,7 @@ def parse_times(value):
 
 
 def validate_revision(revision, master_version=None):
+    from app.imports.schema import channel_config, snapshot_columns
     if revision.status in {"accepted", "superseded", "revoked"}:
         raise ValueError("Finalized revisions cannot be revalidated; refresh the source to create a new revision")
     master = master_version if master_version is not None else MasterVersion.objects.filter(status="active").first()
@@ -71,9 +72,8 @@ def validate_revision(revision, master_version=None):
     raw = snapshot.raw_cells
     formatted = snapshot.formatted_cells
     channel = revision.channel
-    text_col = "E" if channel == "PID" else "N"
-    sequence_col = "C" if channel == "PID" else "M"
-    time_col = "F" if channel == "PID" else "O"
+    config = channel_config(channel, snapshot_columns(snapshot))
+    text_col, sequence_col, time_col = config["text"], config["sequence"], config["time"]
     evidence = {"snapshot_id": str(snapshot.id), "sheet_id": snapshot.sheet_id, "row_number": snapshot.row_number, "read_at": snapshot.read_at.isoformat(), "source_hash": revision.content_hash}
     specs = []
 
@@ -119,13 +119,14 @@ def validate_revision(revision, master_version=None):
         if cause not in {"1", "2", "3", "4", "5", "6"}:
             issue("VAL-CAUSE-01", "error", ["G"], {"cause_group": cause or None}, "กลุ่มเหตุ PID ไม่ใช่รหัส 1–6", "ตรวจกลุ่มเหตุใน Google Sheets")
     else:
-        delay = normalize(formatted.get("P"))
+        delay_col = config["delay"]
+        delay = normalize(formatted.get(delay_col))
         if "เพิ่ม" in delay:
             reasons.append("ambiguous_delay")
-            issue("VAL-DELAY-01", "warning", ["P"], {"raw": raw.get("P")}, "ค่านาทีที่มีคำว่าเพิ่มยังตีความไม่ได้", "ให้ผู้ดูแลรับรองนิยามก่อนใช้คำนวณ", certainty="unverifiable")
+            issue("VAL-DELAY-01", "warning", [delay_col], {"raw": raw.get(delay_col)}, "ค่านาทีที่มีคำว่าเพิ่มยังตีความไม่ได้", "ให้ผู้ดูแลรับรองนิยามก่อนใช้คำนวณ", certainty="unverifiable")
         elif delay and (not delay.isdigit() or int(delay) < 0):
             reasons.append("invalid_delay")
-            issue("VAL-DELAY-01", "error", ["P"], {"raw": raw.get("P")}, "ค่านาทีล่าช้าไม่ใช่จำนวนที่รองรับ", "ตรวจค่าต้นทาง")
+            issue("VAL-DELAY-01", "error", [delay_col], {"raw": raw.get(delay_col)}, "ค่านาทีล่าช้าไม่ใช่จำนวนที่รองรับ", "ตรวจค่าต้นทาง")
 
     reference_trains = column_trains if channel == "PID" else subject_trains
     if master and reference_trains:

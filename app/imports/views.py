@@ -1,5 +1,4 @@
 import json
-from urllib.parse import quote
 
 from django.conf import settings
 from django.contrib import messages
@@ -7,19 +6,21 @@ from django.core.paginator import Paginator
 from django.db import connection, transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 from django.views.decorators.http import require_GET
 
 from .adapters import GOOGLE_IMPORT_COLUMNS, GoogleSheetsReader, GvizSheetsReader, MockSheetsReader, SheetsUnavailable
 from .history import operator_history
 from .latest import latest_row_snapshots
-from .models import ImportBatch, RecordRevision
+from .models import ImportBatch, ImportSourceSetting, RecordRevision
 from .services import required_headers, stage_tab
+from .schema import channel_config, snapshot_columns
+from .presentation import display_headers, present_source_rows
 from .selection import bangkok_today, matches_operator_day, thai_date
 from .source_config import SourceSettingConflict, current_source, set_source_url
 from .today import StaleTodayRow, cause_groups, save_today_row, today_rows
 from app.employees.services import local_users, selected_user
-from app.masterdata.train_lookup import active_master, assess_route, reference_index, train_numbers
 from app.reviews.acceptance import AcceptanceConflict, assume_batch_accepted
 from app.validation.services import validate_batch
 
@@ -98,6 +99,7 @@ def sources_page(request):
     actor = selected_user(request)
     if actor is None:
         return redirect("home")
+    channel = "TTS" if request.GET.get("channel") == "TTS" else "PID"
     today = bangkok_today()
     source = current_source()
     spreadsheet_id = source.spreadsheet_id if source else None
@@ -108,32 +110,23 @@ def sources_page(request):
     )
     batch = batches.order_by("-completed_at", "-started_at").first()
     if batch:
-        display_columns = tuple(column for column in GOOGLE_IMPORT_COLUMNS if column != "B")
         source_rows = []
         for snapshot in sorted(latest_row_snapshots(spreadsheet_id, batch.sheet_id).values(), key=lambda row: -row.row_number):
             cells = snapshot.formatted_cells
+            presence = "CDE" if channel == "PID" else channel_config("TTS", snapshot_columns(snapshot))["presence"]
             if matches_operator_day(cells, actor, today) and any(
-                str(cells.get(column) or "").strip() for column in ("C", "D", "E")
+                str(cells.get(column) or "").strip() for column in presence
             ):
-                source_rows.append((snapshot.row_number, cells))
-        master = active_master()
-        numbers = {number for _, cells in source_rows for number in train_numbers(cells.get("D"))}
-        references = reference_index(master, numbers)
+                source_rows.append(snapshot)
         preview = {
             "spreadsheet_title": batch.source.name, "sheet_title": batch.mapping.sheet_title_observed,
             "sheet_id": batch.sheet_id, "read_at": batch.completed_at,
-            "headers": [required_headers(GOOGLE_IMPORT_COLUMNS)[column] for column in display_columns],
-            "rows": [{
-                "row_number": row_number,
-                "values": [cells.get(column) for column in display_columns],
-                "display_cells": [{"column": column, "value": cells.get(column)} for column in display_columns],
-                "source_url": f"https://docs.google.com/spreadsheets/d/{quote(spreadsheet_id, safe='')}/edit#gid={batch.sheet_id}&range=A{row_number}:H{row_number}",
-                "route_check": assess_route(cells.get("D"), cells.get("H"), references=references, master_available=master is not None),
-            } for row_number, cells in source_rows],
+            "headers": display_headers(channel),
+            "rows": present_source_rows(source_rows, channel),
         }
     return render(request, "sources.html", {
-        "preview": preview, "today": today, "today_label": thai_date(today),
-        "selected_user": actor, "source_setting": source,
+        "preview": preview, "today": today, "today_label": thai_date(today), "channel": channel,
+        "selected_user": actor, "source_setting": source, "page_batch": batch.pk if batch else "",
     })
 
 
@@ -144,13 +137,20 @@ def my_records(request):
     actor = selected_user(request)
     if actor is None:
         return redirect("change_user")
-    groups = operator_history(actor)
+    channel = "TTS" if request.GET.get("channel") == "TTS" else "PID"
+    groups = operator_history(actor, channel)
     total_days = sum(group["date"] is not None for group in groups)
     total_records = sum(len(group["rows"]) for group in groups)
     page_obj = Paginator(groups, 1).get_page(request.GET.get("page"))
+    # Only analyse the visible day's rows, not every historical announcement.
+    for group in page_obj.object_list:
+        presented = present_source_rows([row["snapshot"] for row in group["rows"]], channel)
+        for row, display in zip(group["rows"], presented):
+            row.update(display)
     return render(request, "my_records.html", {
         "groups": groups, "page_obj": page_obj, "total_days": total_days,
         "total_records": total_records, "selected_user": actor,
+        "channel": channel, "headers": display_headers(channel),
     })
 
 
@@ -237,10 +237,11 @@ def import_google(request):
             raise ValueError("กรุณากรอก URL ของ Google Sheets ก่อน")
         if str(source.lock_version) != request.POST.get("expected_version", ""):
             raise SourceSettingConflict("URL สำหรับนำเข้าเปลี่ยนแล้ว กรุณาโหลดหน้าใหม่")
-        previous_batch = ImportBatch.objects.filter(
+        batches = ImportBatch.objects.filter(
             source__spreadsheet_id=source.spreadsheet_id, sheet_id=source.sheet_id,
             source__is_mock=False, status="staged",
-        ).order_by("-completed_at", "-started_at").first()
+        ).order_by("-completed_at", "-started_at", "-id")
+        previous_batch = batches.first()
         target_date = bangkok_today()
         reader = GvizSheetsReader(
             source.spreadsheet_id, previous_batch=previous_batch,
@@ -252,9 +253,11 @@ def import_google(request):
         if any(not matches_operator_day(row.get("formatted_cells") or row["cells"], actor, target_date) for row in tab_data.rows):
             raise ValueError("แหล่งข้อมูลส่งแถวที่ไม่ใช่ของวันนี้หรือผู้บันทึกที่เลือก จึงยังไม่บันทึก")
         with transaction.atomic():
-            latest_source = current_source()
+            latest_source = ImportSourceSetting.objects.select_for_update().filter(pk=1).first()
             if latest_source is None or latest_source.lock_version != source.lock_version:
                 raise SourceSettingConflict("URL สำหรับนำเข้าเปลี่ยนระหว่างอ่าน กรุณาตรวจ URL แล้วดึงข้อมูลใหม่")
+            if batches.values_list("pk", flat=True).first() != (previous_batch.pk if previous_batch else None):
+                raise SourceSettingConflict("มีการรีเฟรชแท็บนี้ระหว่างอ่าน กรุณารีเฟรชอีกครั้งเพื่อดูข้อมูลล่าสุด")
             batch, created = stage_tab(reader, source.sheet_id, tab_data=tab_data)
             if created:
                 accepted, skipped = assume_batch_accepted(
@@ -264,7 +267,10 @@ def import_google(request):
             else:
                 accepted = skipped = 0
         if wants_json:
-            return JsonResponse({"updated": created, "accepted": accepted, "skipped": skipped, "today": target_date.isoformat()})
+            result = {"updated": created, "accepted": accepted, "skipped": skipped, "today": target_date.isoformat()}
+            if "page_batch" in request.POST:
+                result["reload"] = request.POST["page_batch"] != str(batch.pk)
+            return JsonResponse(result)
         messages.success(request, f"รีเฟรชข้อมูลล่าสุดแล้ว บันทึกใหม่หรืออัปเดต {accepted} รายการ")
         if skipped:
             messages.warning(request, f"มี {skipped} รายการของวันนี้ที่ยังยอมรับไม่ได้ กรุณาตรวจข้อมูลให้ครบ")
@@ -274,7 +280,7 @@ def import_google(request):
             return JsonResponse({"error": str(exc)}, status=status)
         messages.error(request, str(exc))
         return redirect("sources_page" if current_source() else "import_settings")
-    return redirect("sources_page")
+    return redirect(reverse("sources_page") + ("?channel=TTS" if request.POST.get("channel") == "TTS" else ""))
 
 
 def live(request):

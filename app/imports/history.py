@@ -9,6 +9,7 @@ from app.validation.services import parse_record_date
 from .models import ImportBatch
 from .latest import latest_row_snapshots
 from .selection import THAI_MONTHS
+from .schema import channel_config, snapshot_columns
 
 
 def gregorian_date(value):
@@ -20,7 +21,7 @@ def announcement_number(value):
     return int(text) if text.isdecimal() else None
 
 
-def operator_history(employee):
+def operator_history(employee, channel="PID"):
     """Use the latest staged snapshot per spreadsheet/tab, keeping older months."""
     batches = ImportBatch.objects.select_related("source", "mapping").filter(
         source__is_mock=False, status="staged",
@@ -36,21 +37,24 @@ def operator_history(employee):
             cells = snapshot.formatted_cells
             if cells.get("A") != employee.display_name:
                 continue
-            if not any(str(cells.get(column) or "").strip() for column in ("C", "D", "E")):
+            config = channel_config(channel, snapshot_columns(snapshot))
+            presence = "CDE" if channel == "PID" else config["presence"]
+            if not any(str(cells.get(column) or "").strip() for column in presence):
                 continue
             record_date, date_reason = parse_record_date(cells.get("B"))
             groups[record_date].append({
                 "row_number": snapshot.row_number,
+                "snapshot": snapshot,
                 "spreadsheet_id": batch.source.spreadsheet_id,
                 "sheet_id": batch.sheet_id,
                 "sheet_title": batch.mapping.sheet_title_observed,
                 "cells": cells,
-                "announcement_number": announcement_number(cells.get("C")),
+                "announcement_number": announcement_number(cells.get(config["sequence"])),
                 "date_reason": date_reason,
                 "source_url": (
                     f"https://docs.google.com/spreadsheets/d/"
                     f"{quote(batch.source.spreadsheet_id, safe='')}/edit"
-                    f"#gid={batch.sheet_id}&range=A{snapshot.row_number}:H{snapshot.row_number}"
+                    f"#gid={batch.sheet_id}&range={'A' if channel == 'PID' else config['sequence']}{snapshot.row_number}:{'H' if channel == 'PID' else config['delay']}{snapshot.row_number}"
                 ),
             })
 

@@ -1,10 +1,16 @@
+import csv
+import io
 from datetime import date
+from urllib.parse import quote
 
 import pytest
+from django.urls import reverse
 
 from app.employees.services import local_users
 from app.imports.adapters import GvizSheetsReader, SheetsUnavailable, TabData
-from app.imports.services import stage_tab
+from app.imports.schema import GOOGLE_IMPORT_COLUMNS, GOOGLE_READ_COLUMNS
+from app.imports.models import ImportBatch, SourceRowSnapshot
+from app.imports.services import required_headers, stage_tab
 from app.imports.source_config import set_source_url
 
 
@@ -58,6 +64,7 @@ def test_web_reader_returns_only_changed_rows_for_selected_operator_today(monkey
     ]
     for item in current:
         item["formatted_cells"] = item["cells"].copy()
+    monkeypatch.setattr(reader, "_operator_row_numbers", lambda: {10, 13})
     monkeypatch.setattr(reader, "_exact_range", lambda start, end: {
         item["row_number"]: item for item in current if start <= item["row_number"] <= end
     })
@@ -70,3 +77,59 @@ def test_web_reader_returns_only_changed_rows_for_selected_operator_today(monkey
     current[0]["formatted_cells"]["B"] = "19/10/2026"
     with pytest.raises(SheetsUnavailable, match="ชื่อผู้บันทึกหรือวันที่"):
         reader._scan_from_existing()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("empty_first", [False, True])
+def test_first_monthly_refresh_then_switch_operator_and_repeat(client, monkeypatch, empty_first):
+    source = set_source_url("https://docs.google.com/spreadsheets/d/new-month/edit?gid=123", 0)
+    today = date(2026, 11, 9)
+    monkeypatch.setattr("app.imports.views.bangkok_today", lambda: today)
+    source_rows = {
+        9: required_headers(GOOGLE_IMPORT_COLUMNS),
+        12: {"A": "ปอนด์", "B": "9/11/2026", "C": "1", "E": "earlier in sheet"},
+        15: {"A": "เจมส์", "B": "8/11/2026", "C": "1", "E": "yesterday"},
+        75: {"A": "เจมส์", "B": "9/11/2026", "C": "1", "E": "today"},
+    }
+    def export(url, params, timeout):
+        assert url.endswith("/new-month/export") and params == {"format": "csv", "gid": 123, "range": "A9:B"}
+        output = io.StringIO()
+        writer = csv.writer(output)
+        for number in range(9, max(source_rows) + 1):
+            writer.writerow([source_rows.get(number, {}).get(col, "") for col in "AB"])
+
+        class Response:
+            content = output.getvalue().encode()
+            headers = {"Content-Type": "text/csv", "Content-Disposition": "attachment; filename*=UTF-8''" + quote("book - พ.ย. 69.csv")}
+            def raise_for_status(self):
+                pass
+        return Response()
+
+    def read_range(self, start, end):
+        return [{"c": [{"v": source_rows[n].get(col)} for col in GOOGLE_READ_COLUMNS]} for n in range(start, end + 1) if n in source_rows]
+
+    monkeypatch.setattr("app.imports.adapters.requests.get", export)
+    monkeypatch.setattr(GvizSheetsReader, "_request_range", read_range)
+    users = {user.display_name: user for user in local_users()}
+    def select(name):
+        client.post(reverse("select_user"), {"employee_id": str(users[name].pk)})
+    def refresh():
+        r = client.post(reverse("import_google"), {"expected_version": source.lock_version, "page_batch": ""}, HTTP_ACCEPT="application/json")
+        assert r.status_code == 200, r.json()
+        return r.json()
+
+    if empty_first:
+        select("ตั้ง")
+        assert refresh()["updated"] and not SourceRowSnapshot.objects.exists()
+    select("เจมส์")
+    assert refresh()["accepted"] == 1
+    assert not ImportBatch.objects.filter(coverage__full_scan=True).exists()
+    preview = client.get(reverse("sources_page")).context["preview"]
+    assert preview["sheet_title"] == "พ.ย. 69"
+    assert [row["row_number"] for row in preview["rows"]] == [75]
+    repeat = refresh()
+    assert not repeat["updated"] and repeat["reload"] and repeat["accepted"] == 0
+    select("ปอนด์")
+    assert refresh()["accepted"] == 1
+    assert set(SourceRowSnapshot.objects.values_list("row_number", flat=True)) == {12, 75}
+    assert not refresh()["updated"] and ImportBatch.objects.count() == (3 if empty_first else 2)

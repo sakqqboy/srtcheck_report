@@ -2,10 +2,15 @@
   const form = document.getElementById("source-refresh-form");
   const status = document.getElementById("source-refresh-status");
   if (!form || !status) return;
+  const translationModal = document.getElementById("translation-modal");
+  let pendingReload = false;
+  translationModal?.addEventListener("close", () => {
+    if (pendingReload) window.location.reload();
+  });
 
   let inFlight = false;
   async function refresh() {
-    if (inFlight) return;
+    if (inFlight || translationModal?.open) return;
     inFlight = true;
     status.textContent = "กำลังตรวจข้อมูลใหม่จาก Google Sheets…";
     try {
@@ -17,8 +22,9 @@
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "ดึงข้อมูลไม่สำเร็จ");
-      if (result.updated || result.today !== form.dataset.today) {
-        window.location.reload();
+      if (result.updated || result.reload || result.today !== form.dataset.today) {
+        if (translationModal?.open) pendingReload = true;
+        else window.location.reload();
         return;
       }
       status.textContent = result.accepted

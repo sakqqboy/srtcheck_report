@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from .adapters import GOOGLE_IMPORT_COLUMNS, MockSheetsReader
 from .latest import latest_row_snapshots
+from .schema import LEGACY_COLUMNS, PID_COLUMNS, PID_HEADERS, TTS_HEADERS, channel_config, snapshot_columns
 from .models import ImportBatch, LogicalRecord, ReconciliationCandidate, RecordRevision, SourceConnection, SourceMapping, SourceRowSnapshot
 
 
@@ -17,15 +18,14 @@ REQUIRED_HEADERS = {
     "A": "ชื่อ", "B": "วัน/เดือน/ปี", "C": "จำนวนประกาศ", "D": "เลขขบวน",
     "E": "PID", "F": "เวลาแจ้งประกาศ", "M": "จำนวนเหตุ", "N": "TTS", "O": "เวลาแจ้งเหตุT",
 }
-CHANNELS = {
-    "PID": {"sequence": "C", "text": "E", "presence": ("C", "D", "E", "F"), "content": ("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K")},
-    "TTS": {"sequence": "M", "text": "N", "presence": ("M", "N", "O", "P"), "content": ("A", "B", "M", "N", "O", "P", "Q", "K")},
-}
+
 
 
 def required_headers(columns):
     if columns == GOOGLE_IMPORT_COLUMNS:
-        return {**{col: name for col, name in REQUIRED_HEADERS.items() if col in columns}, "G": "G", "H": "สาย"}
+        return {**PID_HEADERS, **TTS_HEADERS}
+    if columns == PID_COLUMNS:
+        return PID_HEADERS.copy()
     if columns == "ABCDEFGHIJKLMNOPQRST":
         return REQUIRED_HEADERS
     raise ValueError("Unsupported source column scope")
@@ -36,13 +36,13 @@ def canonical_hash(value) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-def review_hash(channel: str, cells: dict, formatted: dict) -> str:
-    columns = CHANNELS[channel]["content"]
+def review_hash(channel: str, cells: dict, formatted: dict, columns=LEGACY_COLUMNS) -> str:
+    columns = channel_config(channel, columns)["content"]
     return canonical_hash({"channel": channel, "cells": {key: cells.get(key) for key in columns}, "formatted": {key: formatted.get(key) for key in columns}})
 
 
-def identity_key(channel: str, cells: dict):
-    sequence = cells.get(CHANNELS[channel]["sequence"])
+def identity_key(channel: str, cells: dict, columns=LEGACY_COLUMNS):
+    sequence = cells.get(channel_config(channel, columns)["sequence"])
     if not cells.get("A") or not cells.get("B") or not sequence:
         return None
     return channel, str(cells["A"]), str(cells["B"]), str(sequence)
@@ -58,7 +58,8 @@ def stage_tab(reader, sheet_id: int, *, tab_data=None) -> tuple[ImportBatch, boo
     if tab.sheet_id != sheet_id:
         raise ValueError("Adapter returned a different sheet ID")
     expected_headers = required_headers(tab.columns)
-    active_channels = [channel for channel, config in CHANNELS.items() if config["text"] in tab.columns]
+    configs = {channel: channel_config(channel, tab.columns) for channel in ("PID", "TTS")}
+    active_channels = [channel for channel, config in configs.items() if config["text"] in tab.columns]
     if any(tab.headers.get(col) != name for col, name in expected_headers.items()):
         raise ValueError("Source header changed; mapping review required")
     row_numbers = [row["row_number"] for row in tab.rows]
@@ -83,7 +84,7 @@ def stage_tab(reader, sheet_id: int, *, tab_data=None) -> tuple[ImportBatch, boo
         if source.is_mock != is_mock:
             raise ValueError("Source adapter type does not match registered source")
         mapping, _ = SourceMapping.objects.get_or_create(
-            source=source, sheet_id=sheet_id, version=2 if tab.columns == GOOGLE_IMPORT_COLUMNS else 1,
+            source=source, sheet_id=sheet_id, version=3 if tab.columns == GOOGLE_IMPORT_COLUMNS else 2 if tab.columns == PID_COLUMNS else 1,
             defaults={
                 "sheet_title_observed": tab.title, "header_signature": header_hash,
                 "field_columns": {column: column for column in expected_headers},
@@ -95,20 +96,21 @@ def stage_tab(reader, sheet_id: int, *, tab_data=None) -> tuple[ImportBatch, boo
         previous_batch = ImportBatch.objects.filter(source=source, sheet_id=sheet_id, status="staged").order_by("-completed_at", "-started_at", "-id").first()
         latest = latest_row_snapshots(tab.spreadsheet_id, sheet_id) if not tab.full_scan else {}
         if not tab.full_scan:
-            tab = replace(tab, rows=[row for row in tab.rows if row["row_number"] not in latest or any(
+            tab = replace(tab, rows=[row for row in tab.rows if row["row_number"] not in latest or latest[row["row_number"]].batch.coverage.get("columns") != tab.columns or any(
                 row["cells"].get(col) != latest[row["row_number"]].raw_cells.get(col)
                 or _formatted_value(row, col) != latest[row["row_number"]].formatted_cells.get(col, "")
                 for col in tab.columns
             )])
         if not tab.full_scan and not tab.rows:
-            if previous_batch is None:
+            if previous_batch is not None:
+                return previous_batch, False
+            if tab.fresh_row_numbers != frozenset():
                 raise ValueError("No source baseline for an incremental refresh")
-            return previous_batch, False
         snapshot_content = {"headers": tab.headers, "rows": [{"row_number": row["row_number"], "cells": row["cells"], "formatted_cells": row.get("formatted_cells")} for row in tab.rows]}
         if tab.full_scan:
-            previous = list(RecordRevision.objects.select_related("source_snapshot", "logical_record").filter(source_snapshot__batch=previous_batch, channel__in=active_channels)) if previous_batch else []
+            previous = list(RecordRevision.objects.select_related("source_snapshot__batch", "logical_record").filter(source_snapshot__batch=previous_batch, channel__in=active_channels)) if previous_batch else []
         else:
-            previous = list(RecordRevision.objects.select_related("source_snapshot", "logical_record").filter(
+            previous = list(RecordRevision.objects.select_related("source_snapshot__batch", "logical_record").filter(
                 source_snapshot_id__in=[snapshot.id for snapshot in latest.values()], channel__in=active_channels,
             ))
             snapshot_content["base_batch"] = str(previous_batch.id) if previous_batch else None
@@ -134,7 +136,7 @@ def stage_tab(reader, sheet_id: int, *, tab_data=None) -> tuple[ImportBatch, boo
                 source_cells={col: f"{col}{row['row_number']}" for col in raw},
                 row_hash=canonical_hash({"raw": raw, "formatted": formatted}), read_at=read_at,
             )
-            channels = [channel for channel in active_channels if row["row_number"] >= 10 and any(formatted.get(col, "").strip() for col in CHANNELS[channel]["presence"])]
+            channels = [channel for channel in active_channels if row["row_number"] >= 10 and any(formatted.get(col, "").strip() for col in configs[channel]["presence"])]
             if not channels and row["row_number"] >= 10:
                 ignored += 1
             for channel in channels:
@@ -145,26 +147,26 @@ def stage_tab(reader, sheet_id: int, *, tab_data=None) -> tuple[ImportBatch, boo
         old_locators = {}
         for revision in previous:
             old_hashes.setdefault((revision.channel, revision.content_hash), []).append(revision)
-            key = identity_key(revision.channel, revision.source_snapshot.raw_cells)
+            key = identity_key(revision.channel, revision.source_snapshot.raw_cells, snapshot_columns(revision.source_snapshot))
             if key:
                 old_keys.setdefault(key, []).append(revision)
             old_locators[(revision.channel, revision.source_snapshot.row_number)] = revision
         new_hash_counts = {}
         new_key_counts = {}
         for _, channel, raw, formatted in incoming:
-            content_hash = review_hash(channel, raw, formatted)
+            content_hash = review_hash(channel, raw, formatted, tab.columns)
             new_hash_counts[(channel, content_hash)] = new_hash_counts.get((channel, content_hash), 0) + 1
-            key = identity_key(channel, raw)
+            key = identity_key(channel, raw, tab.columns)
             if key:
                 new_key_counts[key] = new_key_counts.get(key, 0) + 1
 
         matched_logical_ids = set()
         pending_reconciliation = 0
         for snapshot, channel, raw, formatted in incoming:
-                config = CHANNELS[channel]
-                content_hash = review_hash(channel, raw, formatted)
+                config = configs[channel]
+                content_hash = review_hash(channel, raw, formatted, tab.columns)
                 hash_candidates = old_hashes.get((channel, content_hash), [])
-                key = identity_key(channel, raw)
+                key = identity_key(channel, raw, tab.columns)
                 key_candidates = old_keys.get(key, []) if key else []
                 match = None
                 if tab.full_scan and len(hash_candidates) == 1 and new_hash_counts[(channel, content_hash)] == 1:

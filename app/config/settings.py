@@ -85,3 +85,7 @@ X_FRAME_OPTIONS = "DENY"
 MOCK_SHEETS = APP_ENV != "prod" and os.getenv("MOCK_SHEETS", "1") == "1"
 if APP_ENV == "prod" and os.getenv("MOCK_SHEETS") == "1":
     raise ImproperlyConfigured("Mock Sheets cannot be enabled in production")
+
+# Server-side only. No key or provider configuration is accepted from the browser.
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+PID_TRANSLATION_MODEL = os.getenv("PID_TRANSLATION_MODEL", "gpt-5.4-mini-2026-03-17")

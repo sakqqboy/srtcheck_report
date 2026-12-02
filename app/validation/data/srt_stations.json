@@ -1,0 +1,1997 @@
+{
+  "source": "https://ttsview.railway.co.th/SRT_Schedule2022.php",
+  "retrieved_on": "2026-10-24",
+  "pairing": "same SRT station ID in Thai and English departure tables",
+  "stations": [
+    {
+      "station_id": "1001",
+      "thai": "กรุงเทพ (หัวลำโพง)",
+      "english": "Bangkok (Hua Lamphong)",
+      "lines": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "station_id": "1004",
+      "thai": "สามเสน",
+      "english": "Sam Sen",
+      "lines": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "station_id": "1007",
+      "thai": "ชุมทางบางซื่อ",
+      "english": "Bang Sue Junction",
+      "lines": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "station_id": "1008",
+      "thai": "กรุงเทพอภิวัฒน์",
+      "english": "Bangkok (Krung Thep Aphiwat)",
+      "lines": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "station_id": "1017",
+      "thai": "ดอนเมือง",
+      "english": "Don Muang",
+      "lines": [
+        1,
+        2
+      ]
+    },
+    {
+      "station_id": "1021",
+      "thai": "รังสิต",
+      "english": "Rangsit",
+      "lines": [
+        1,
+        2
+      ]
+    },
+    {
+      "station_id": "1022",
+      "thai": "เชียงราก",
+      "english": "Chiang Rak",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1028",
+      "thai": "บางปะอิน",
+      "english": "Bang Pa-in",
+      "lines": [
+        1,
+        2
+      ]
+    },
+    {
+      "station_id": "1031",
+      "thai": "อยุธยา",
+      "english": "Ayutthaya",
+      "lines": [
+        1,
+        2
+      ]
+    },
+    {
+      "station_id": "1036",
+      "thai": "ชุมทางบ้านภาชี",
+      "english": "Ban Phachi Junction",
+      "lines": [
+        1,
+        2
+      ]
+    },
+    {
+      "station_id": "1037",
+      "thai": "หนองวิวัฒน์",
+      "english": "Nong Wiwat",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1039",
+      "thai": "ท่าเรือ",
+      "english": "Tha Rua",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1041",
+      "thai": "บ้านหมอ",
+      "english": "Ban Mo",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1045",
+      "thai": "หนองโดน",
+      "english": "Nong Don",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1047",
+      "thai": "บ้านกลับ",
+      "english": "Ban Klap",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1048",
+      "thai": "บ้านป่าหวาย",
+      "english": "Ban Pa Wai",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1050",
+      "thai": "ลพบุรี",
+      "english": "Lop Buri",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1053",
+      "thai": "โคกกะเทียม",
+      "english": "Khok Kathiam",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1058",
+      "thai": "บ้านหมี่",
+      "english": "Ban Mi",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1061",
+      "thai": "จันเสน",
+      "english": "Chansen",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1063",
+      "thai": "ช่องแค",
+      "english": "Chong Khae",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1067",
+      "thai": "บ้านตาคลี",
+      "english": "Ban Takhli",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1070",
+      "thai": "หัวหวาย",
+      "english": "Hua Wai",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1072",
+      "thai": "หนองโพ",
+      "english": "Nong Pho",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1076",
+      "thai": "เนินมะกอก",
+      "english": "Noen Makok",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1079",
+      "thai": "เขาทอง",
+      "english": "Khao Thong",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1082",
+      "thai": "นครสวรรค์",
+      "english": "Nakhon Sawan",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1083",
+      "thai": "ปากน้ำโพ",
+      "english": "Pak Nam Pho",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1084",
+      "thai": "ทับกฤช",
+      "english": "Thap Krit",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1088",
+      "thai": "ชุมแสง",
+      "english": "Chumsaeng",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1093",
+      "thai": "บางมูลนาก",
+      "english": "Bang Mun Nak",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1099",
+      "thai": "ตะพานหิน",
+      "english": "Taphan Hin",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1105",
+      "thai": "วังกรด",
+      "english": "Wang Krot",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1107",
+      "thai": "พิจิตร",
+      "english": "Phichit",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1109",
+      "thai": "ท่าฬ่อ",
+      "english": "Tha Lo",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1111",
+      "thai": "บางกระทุ่ม",
+      "english": "Bang Krathum",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1114",
+      "thai": "บ้านใหม่",
+      "english": "Ban Mai",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1118",
+      "thai": "พิษณุโลก",
+      "english": "Phitsanulok",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1125",
+      "thai": "พรหมพิราม",
+      "english": "Phrom Phiram",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1127",
+      "thai": "หนองตม",
+      "english": "Nong Tom",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1134",
+      "thai": "พิชัย",
+      "english": "Phichai",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1137",
+      "thai": "ชุมทางบ้านดารา",
+      "english": "Ban Dara Junction",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1143",
+      "thai": "สวรรคโลก",
+      "english": "Sawankhalok",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1144",
+      "thai": "ท่าสัก",
+      "english": "Tha Sak",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1146",
+      "thai": "ตรอน",
+      "english": "Tron",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1150",
+      "thai": "อุตรดิตถ์",
+      "english": "Uttaradit",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1151",
+      "thai": "ศิลาอาสน์",
+      "english": "Sila At",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1164",
+      "thai": "เด่นชัย",
+      "english": "Den Chai",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1172",
+      "thai": "บ้านปิน",
+      "english": "Ban Pin",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1184",
+      "thai": "แม่เมาะ",
+      "english": "Mae Mo",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1193",
+      "thai": "นครลำปาง",
+      "english": "Nakhon Lampang",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1204",
+      "thai": "ขุนตาน",
+      "english": "Khun Tan",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1216",
+      "thai": "ลำพูน",
+      "english": "Lamphun",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1222",
+      "thai": "เชียงใหม่",
+      "english": "Chiang Mai",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "station_id": "1232",
+      "thai": "รพ.รามาธิบดี",
+      "english": "RAMATHIBODI HOSPITAL",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "2001",
+      "thai": "หนองกวย",
+      "english": "Nong Kuai",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2007",
+      "thai": "สระบุรี",
+      "english": "Saraburi",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2011",
+      "thai": "ชุมทางแก่งคอย",
+      "english": "Kaeng Khoi Junction",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2020",
+      "thai": "แก่งเสือเต้น",
+      "english": "Kaeng Sue Ten",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2032",
+      "thai": "ตลาดลำนารายณ์",
+      "english": "Talat Lam Narai",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2057",
+      "thai": "บำเหน็จณรงค์",
+      "english": "Bamnet Narong",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2062",
+      "thai": "จัตุรัส",
+      "english": "Chatturat",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2072",
+      "thai": "บ้านเหลื่อม",
+      "english": "Ban Luam",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2082",
+      "thai": "มาบกะเบา",
+      "english": "Map Kabao",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2083",
+      "thai": "ผาเสด็จ",
+      "english": "Pha Sadet",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2086",
+      "thai": "มวกเหล็ก",
+      "english": "Muak Lek",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2093",
+      "thai": "ปากช่อง",
+      "english": "Pak Chong",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2105",
+      "thai": "สีคิ้ว",
+      "english": "Sikhiu",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2107",
+      "thai": "สูงเนิน",
+      "english": "Sung Noen",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2109",
+      "thai": "กุดจิก",
+      "english": "Kut Chik",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2111",
+      "thai": "โคกกรวด",
+      "english": "Khok Kruat",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2114",
+      "thai": "นครราชสีมา",
+      "english": "Nakhon Ratchasima",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2115",
+      "thai": "ชุมทางถนนจิระ",
+      "english": "Thanon Chira Junction",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2122",
+      "thai": "โนนสูง",
+      "english": "Non Sung",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2131",
+      "thai": "เมืองคง",
+      "english": "Muang Khong",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2136",
+      "thai": "ชุมทางบัวใหญ่",
+      "english": "Bua Yai Junction",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2139",
+      "thai": "หนองบัวลาย",
+      "english": "Nong Bua Lai",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2144",
+      "thai": "เมืองพล",
+      "english": "Muang Phon",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2152",
+      "thai": "บ้านไผ่",
+      "english": "Ban Phai",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2163",
+      "thai": "ขอนแก่น",
+      "english": "Khon Kaen",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2172",
+      "thai": "น้ำพอง",
+      "english": "Nam Phong",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2177",
+      "thai": "เขาสวนกวาง",
+      "english": "Khao Suan Kwang",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2181",
+      "thai": "โนนสะอาด",
+      "english": "Non Sa-at",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2186",
+      "thai": "กุมภวาปี",
+      "english": "Kumphawapi",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2188",
+      "thai": "ห้วยสามพาด",
+      "english": "Huai Sam Phat",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2195",
+      "thai": "อุดรธานี",
+      "english": "Udon Thani",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2209",
+      "thai": "หนองคาย",
+      "english": "Nong Khai",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2217",
+      "thai": "จักราช",
+      "english": "Chakkarat",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2224",
+      "thai": "ห้วยแถลง",
+      "english": "Huai Thalaeng",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2229",
+      "thai": "ลำปลายมาศ",
+      "english": "Lam Plai Mat",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2236",
+      "thai": "บุรีรัมย์",
+      "english": "Buri Ram",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2243",
+      "thai": "กระสัง",
+      "english": "Krasang",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2246",
+      "thai": "ลำชี",
+      "english": "Lam Chi",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2248",
+      "thai": "สุรินทร์",
+      "english": "Surin",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2256",
+      "thai": "ศีขรภูมิ",
+      "english": "Sikhoraphum",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2261",
+      "thai": "สำโรงทาบ",
+      "english": "Samrong Thap",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2267",
+      "thai": "อุทุมพรพิสัย",
+      "english": "Uthumphon Phisai",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2273",
+      "thai": "ศรีสะเกษ",
+      "english": "Si Sa Ket",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2281",
+      "thai": "กันทรารมย์",
+      "english": "Kanthararom",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "2290",
+      "thai": "อุบลราชธานี",
+      "english": "Ubon Ratchathani",
+      "lines": [
+        2
+      ]
+    },
+    {
+      "station_id": "3001",
+      "thai": "มักกะสัน",
+      "english": "Makkasan",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3009",
+      "thai": "คลองตัน",
+      "english": "Khlong Tan",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3010",
+      "thai": "หัวหมาก",
+      "english": "Hua Mak",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3012",
+      "thai": "บ้านทับช้าง",
+      "english": "Ban Thap Chang",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3013",
+      "thai": "ซอยวัดลานบุญ",
+      "english": "Soi Wat Lan Boon",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3014",
+      "thai": "ลาดกระบัง",
+      "english": "Lat Krabang",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3015",
+      "thai": "หัวตะเข้",
+      "english": "Hua Takhe",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3017",
+      "thai": "คลองหลวงแพ่ง",
+      "english": "Khlong Luang Phaeng",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3018",
+      "thai": "คลองอุดมชลจร",
+      "english": "Klong Udom Chonlajorn",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3019",
+      "thai": "เปรง",
+      "english": "Preng",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3020",
+      "thai": "คลองแขวงกลั่น",
+      "english": "Klong Kwaeng Klan",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3021",
+      "thai": "คลองบางพระ",
+      "english": "Khlong Bang Phra",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3022",
+      "thai": "บางเตย",
+      "english": "Bang Toey",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3023",
+      "thai": "ชุมทางฉะเชิงเทรา",
+      "english": "Chachoengsao Junction",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3026",
+      "thai": "ดอนสีนนท์",
+      "english": "Don Si Non",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3029",
+      "thai": "พานทอง",
+      "english": "Phan Thong",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3032",
+      "thai": "ชลบุรี",
+      "english": "Chon Buri",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3034",
+      "thai": "บางพระ",
+      "english": "Bang Phra",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3035",
+      "thai": "เขาพระบาท",
+      "english": "Khao Phrabat",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3036",
+      "thai": "ชุมทางศรีราชา",
+      "english": "Si Racha Junction",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3039",
+      "thai": "บางละมุง",
+      "english": "Bang Lamung",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3041",
+      "thai": "พัทยา",
+      "english": "Pattaya",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3042",
+      "thai": "พัทยาใต้",
+      "english": "Pattaya Tai",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3043",
+      "thai": "บ้านห้วยขวาง",
+      "english": "Ban Huai Kwang",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3044",
+      "thai": "สวนนงนุช",
+      "english": "Suan Nong Nuch",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3045",
+      "thai": "ชุมทางเขาชีจรรย์",
+      "english": "Kao Chi Chan Junction",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3047",
+      "thai": "บ้านพลูตาหลวง",
+      "english": "Ban Plu Ta Luang",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3055",
+      "thai": "บางน้ำเปรี้ยว",
+      "english": "Bang Nam Prieo",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3057",
+      "thai": "ชุมทางคลองสิบเก้า",
+      "english": "Khlong Sip Kao Junction",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3059",
+      "thai": "โยทะกา",
+      "english": "Yothaka",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3061",
+      "thai": "บ้านสร้าง",
+      "english": "Ban Sang",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3064",
+      "thai": "บ้านปากพลี",
+      "english": "Ban Pak Phli",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3066",
+      "thai": "ปราจีนบุรี",
+      "english": "Prachin Buri",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3068",
+      "thai": "โคกมะกอก",
+      "english": "Khok Makok",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3070",
+      "thai": "ประจันตคาม",
+      "english": "Prachantakham",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3072",
+      "thai": "บ้านดงบัง",
+      "english": "Ban Dong Bang",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3073",
+      "thai": "บ้านพรหมแสง",
+      "english": "Ban Phrom Saeng",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3075",
+      "thai": "กบินทร์บุรี",
+      "english": "Kabin Buri",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3078",
+      "thai": "หนองสัง",
+      "english": "Nong Sang",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3081",
+      "thai": "พระปรง",
+      "english": "Phra Prong",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3083",
+      "thai": "บ้านแก้ง",
+      "english": "Ban Kaeng",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3085",
+      "thai": "ศาลาลำดวน",
+      "english": "Sala Lamduan",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3087",
+      "thai": "สระแก้ว",
+      "english": "Sa Kaeo",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3090",
+      "thai": "ท่าเกษม",
+      "english": "Tha Kasem",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3092",
+      "thai": "ห้วยโจด",
+      "english": "Huai Chot",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3094",
+      "thai": "วัฒนานคร",
+      "english": "Watthana Nakhon",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3097",
+      "thai": "ห้วยเดื่อ",
+      "english": "Huai Dua",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3100",
+      "thai": "อรัญประเทศ",
+      "english": "Aranyaprathet",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3102",
+      "thai": "อุรุพงษ์",
+      "english": "Urupong",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3103",
+      "thai": "พญาไท",
+      "english": "Phayathai",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3104",
+      "thai": "ราชปรารภ",
+      "english": "Rachaprarop",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3105",
+      "thai": "อโศก",
+      "english": "Asoke",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3106",
+      "thai": "สุขุมวิท 71",
+      "english": "Sukhumvit 71",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3107",
+      "thai": "พระจอมเกล้า",
+      "english": "Pra Chom Klao",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "3123",
+      "thai": "ญาณสังวราราม",
+      "english": "Yanasangwararam",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "station_id": "4002",
+      "thai": "ธนบุรี",
+      "english": "Thon Buri",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4003",
+      "thai": "บางระมาด",
+      "english": "Bang Ramat",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4004",
+      "thai": "ชุมทางตลิ่งชัน",
+      "english": "Taling Chan Junction",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4005",
+      "thai": "บางบำหรุ",
+      "english": "Bang Bamru",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4007",
+      "thai": "บ้านฉิมพลี",
+      "english": "Banchimphli",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4008",
+      "thai": "ศาลาธรรมสพน์",
+      "english": "Sala Thammasop",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4009",
+      "thai": "ศาลายา",
+      "english": "Sala Ya",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4016",
+      "thai": "นครปฐม",
+      "english": "Nakhon Pathom",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4020",
+      "thai": "ชุมทางหนองปลาดุก",
+      "english": "Nong Pla Duk Junction",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4042",
+      "thai": "สุพรรณบุรี",
+      "english": "Suphan Buri",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4057",
+      "thai": "กาญจนบุรี",
+      "english": "Kanchanaburi",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4058",
+      "thai": "สะพานแควใหญ่",
+      "english": "Saphan Kwae Yai",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4069",
+      "thai": "ท่ากิเลน",
+      "english": "Tha Kilen",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4072",
+      "thai": "สะพานถ้ำกระแซ",
+      "english": "Saphan Tam Krasae",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4074",
+      "thai": "เกาะมหามงคล",
+      "english": "Ko Maha Mongkol",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4077",
+      "thai": "น้ำตก",
+      "english": "Nam Tok",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4079",
+      "thai": "บ้านโป่ง",
+      "english": "Ban Pong",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4083",
+      "thai": "โพธาราม",
+      "english": "Photharam",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4089",
+      "thai": "ราชบุรี",
+      "english": "Rachaburi",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4093",
+      "thai": "ปากท่อ",
+      "english": "Pak Tho",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4101",
+      "thai": "เพชรบุรี",
+      "english": "Phetchaburi",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4111",
+      "thai": "ชะอำ",
+      "english": "Cha-am",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4118",
+      "thai": "หัวหิน",
+      "english": "Hua Hin",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4123",
+      "thai": "วังก์พง",
+      "english": "Wang Phong",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4124",
+      "thai": "ปราณบุรี",
+      "english": "Pran Buri",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4142",
+      "thai": "ประจวบคีรีขันธ์",
+      "english": "Prachuap Khiri Khan",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4153",
+      "thai": "ทับสะแก",
+      "english": "Thap Sakae",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4158",
+      "thai": "บ้านกรูด",
+      "english": "Ban Krut",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4163",
+      "thai": "บางสะพานใหญ่",
+      "english": "Bang Saphan Yai",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4167",
+      "thai": "บางสะพานน้อย",
+      "english": "Bang Saphan Noi",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4175",
+      "thai": "มาบอำมฤต",
+      "english": "Map Ammarit",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4179",
+      "thai": "ปะทิว",
+      "english": "Pathiu",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4186",
+      "thai": "ชุมพร",
+      "english": "Chumphon",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4194",
+      "thai": "สวี",
+      "english": "Sawi",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4203",
+      "thai": "หลังสวน",
+      "english": "Lang Suan",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4208",
+      "thai": "ละแม",
+      "english": "Lamae",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4215",
+      "thai": "ท่าชนะ",
+      "english": "Tha Chana",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4221",
+      "thai": "ไชยา",
+      "english": "Chaiya",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4238",
+      "thai": "คีรีรัฐนิคม",
+      "english": "Khiri Ratthanikhom",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4239",
+      "thai": "สุราษฎร์ธานี",
+      "english": "Surat Thani",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4250",
+      "thai": "นาสาร",
+      "english": "Na San",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4255",
+      "thai": "บ้านส้อง",
+      "english": "Ban Song",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4262",
+      "thai": "ฉวาง",
+      "english": "Chawang",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4264",
+      "thai": "คลองจันดี",
+      "english": "Khlong Chan Di",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4268",
+      "thai": "นาบอน",
+      "english": "Na Bon",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4270",
+      "thai": "ชุมทางทุ่งสง",
+      "english": "Thung Song Junction",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4289",
+      "thai": "ตรัง",
+      "english": "Trang",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4294",
+      "thai": "กันตัง",
+      "english": "Kantang",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4300",
+      "thai": "ชุมทางเขาชุมทอง",
+      "english": "Khao Chum Thong Junction",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4308",
+      "thai": "นครศรีธรรมราช",
+      "english": "Nakhon Si Thammarat",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4315",
+      "thai": "ชะอวด",
+      "english": "Cha-uat",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4325",
+      "thai": "พัทลุง",
+      "english": "Phatthalung",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4347",
+      "thai": "ชุมทางหาดใหญ่",
+      "english": "Hat Yai Junction",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4374",
+      "thai": "ปาดังเบซาร์",
+      "english": "Padang Besar",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4395",
+      "thai": "ปัตตานี",
+      "english": "Pattani",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4402",
+      "thai": "ยะลา",
+      "english": "Yala",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4419",
+      "thai": "ตันหยงมัส",
+      "english": "Tanyong Mat",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "4432",
+      "thai": "สุไหงโก-ลก",
+      "english": "Su-Ngai Kolok",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "station_id": "5001",
+      "thai": "วงเวียนใหญ่",
+      "english": "Wongwian Yai",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5003",
+      "thai": "ตลาดพลู",
+      "english": "Talat Phlu",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5004",
+      "thai": "คลองต้นไทร",
+      "english": "Khlong Ton Sai",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5005",
+      "thai": "จอมทอง",
+      "english": "Chom Thong",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5007",
+      "thai": "วัดไทร",
+      "english": "Wat Sai",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5008",
+      "thai": "วัดสิงห์",
+      "english": "Wat Sing",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5009",
+      "thai": "บางบอน",
+      "english": "Bang Bon",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5010",
+      "thai": "การเคหะ",
+      "english": "Khan Keha",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5011",
+      "thai": "รางสะแก",
+      "english": "Rang Sakae",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5012",
+      "thai": "รางโพธิ์",
+      "english": "Rang Pho",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5013",
+      "thai": "สามแยก",
+      "english": "Sam Yaek",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5014",
+      "thai": "พรมแดน",
+      "english": "Phrom Daen",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5015",
+      "thai": "บางน้ำจืด",
+      "english": "Bang Nam Jued",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5016",
+      "thai": "คอกควาย",
+      "english": "Khok Khwai",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5017",
+      "thai": "บ้านขอม",
+      "english": "Ban Khom",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5018",
+      "thai": "มหาชัย",
+      "english": "Maha Chai",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5019",
+      "thai": "บ้านแหลม",
+      "english": "Ban Laem",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5020",
+      "thai": "ท่าฉลอม",
+      "english": "Tha Chalom",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5021",
+      "thai": "บ้านชีผ้าขาว",
+      "english": "Ban Chi Phakhao",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5022",
+      "thai": "บางสีคต",
+      "english": "Bang Si Khot",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5023",
+      "thai": "บางกระเจ้า",
+      "english": "Bang Krachao",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5024",
+      "thai": "บ้านบ่อ",
+      "english": "Ban Bo",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5025",
+      "thai": "บางโทรัด",
+      "english": "Bang Thorat",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5026",
+      "thai": "บ้านกาหลง",
+      "english": "Ban Ka Long",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5027",
+      "thai": "บ้านนาขวาง",
+      "english": "Ban Na Khwang",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5028",
+      "thai": "บ้านนาโคก",
+      "english": "Ban Na Khok",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5029",
+      "thai": "เขตเมือง",
+      "english": "Ked Muang",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5030",
+      "thai": "ลาดใหญ่",
+      "english": "Lad Yai",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5031",
+      "thai": "บางกระบูน",
+      "english": "Bang Krabun",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5032",
+      "thai": "แม่กลอง",
+      "english": "Mae Klong",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5033",
+      "thai": "คลองจาก",
+      "english": "Khlong Chak",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5034",
+      "thai": "ทุ่งสีทอง",
+      "english": "Thung Si Thong",
+      "lines": [
+        5
+      ]
+    },
+    {
+      "station_id": "5035",
+      "thai": "คลองนกเล็ก",
+      "english": "Khlong Nok Lek",
+      "lines": [
+        6
+      ]
+    },
+    {
+      "station_id": "5036",
+      "thai": "วุฒากาศ",
+      "english": "Wutthakat",
+      "lines": [
+        5
+      ]
+    }
+  ]
+}

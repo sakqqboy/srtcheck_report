@@ -7,6 +7,8 @@ The draft is advice for a human reviewer, never an automatic source correction.
 import re
 
 
+BRACKETS = str.maketrans({symbol: " " for symbol in "()[]{}（）［］｛｝"})
+
 THAI_DIGITS = str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")
 DELAY_THAI = re.compile(
     r"ข\.\s*(?P<train>\d+(?:\s*/\s*\d+)*)\s+ล่าช้า\s*(?P<minutes>\d+)\s*นาที"
@@ -38,15 +40,23 @@ REASON_EN = {
 
 
 def _normal(value):
-    return re.sub(r"\s+", " ", str(value or "").translate(THAI_DIGITS)).strip()
+    return re.sub(r"\s+", " ", str(value or "").translate(THAI_DIGITS).translate(BRACKETS)).strip()
 
 
 def split_pid(value):
     text = str(value or "").strip()
     if not text:
         return "", ""
-    parts = re.split(r"\r?\n\s*\r?\n", text, maxsplit=1)
-    return parts[0].strip(), parts[1].strip() if len(parts) > 1 else ""
+    # Keep all Thai paragraphs; a blank line alone does not mark English.
+    for match in re.finditer(r"(?m)^.*\S.*$", text):
+        line = match.group().strip()
+        if re.search(r"[ก-๙]", text[:match.start()]) and re.search(r"[A-Za-z]{2,}", line) and not re.search(r"[ก-๙]", line):
+            return text[:match.start()].strip(), text[match.start():].strip()
+    boundary = re.search(r"(?<![A-Za-z])(?:Trains?|Passengers?|Attention|Dear|Please|The train|Special Express|Rapid Train|Express Train)\b", text, re.I)
+    if boundary and re.search(r"[ก-๙]", text[:boundary.start()]):
+        return text[:boundary.start()].strip(), text[boundary.start():].strip()
+    return text, ""
+
 
 
 def inspect_pid_translation(value):
@@ -77,6 +87,7 @@ def inspect_pid_translation(value):
         result["status"] = "mismatch"
         return result
 
+    english = _normal(english)
     issues = []
     english_train = TRAIN_EN.search(english)
     english_minutes = MINUTES_EN.search(english)

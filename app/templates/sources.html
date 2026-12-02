@@ -2,21 +2,15 @@
 {% load static %}
 {% block title %}นำเข้าข้อมูลวันนี้ — srtcheck_report{% endblock %}
 {% block content %}
-<div class="page-heading"><div><div class="eyebrow">GOOGLE SHEETS</div><h1>นำเข้าข้อมูลจาก Google Sheet ของวันที่ {{ today_label }}</h1><p id="source-refresh-status" role="status" aria-live="polite">{% if source_setting %}ตรวจข้อมูลทันทีเมื่อเปิดหน้า และทุก 3 นาทีขณะเปิดหน้านี้{% else %}ตั้งค่า URL ของ Google Sheets เพื่อเริ่มดึงข้อมูล{% endif %}</p></div><div class="heading-actions">{% if source_setting %}<form id="source-refresh-form" data-today="{{ today|date:'Y-m-d' }}" method="post" action="{% url 'import_google' %}">{% csrf_token %}<input type="hidden" name="expected_version" value="{{ source_setting.lock_version }}"><button type="submit">รีเฟรชข้อมูล</button></form>{% else %}<a class="button secondary" href="{% url 'import_settings' %}">ตั้งค่า URL นำเข้า</a>{% endif %}</div></div>
+<div class="page-heading"><div><div class="eyebrow">GOOGLE SHEETS</div><h1>นำเข้าข้อมูลจาก Google Sheet ของวันที่ {{ today_label }}</h1><p id="source-refresh-status" role="status" aria-live="polite">{% if source_setting %}ตรวจข้อมูลทันทีเมื่อเปิดหน้า และทุก 3 นาทีขณะเปิดหน้านี้{% else %}ตั้งค่า URL ของ Google Sheets เพื่อเริ่มดึงข้อมูล{% endif %}</p></div><div class="heading-actions">{% if source_setting %}<form id="source-refresh-form" data-today="{{ today|date:'Y-m-d' }}" method="post" action="{% url 'import_google' %}">{% csrf_token %}<input type="hidden" name="expected_version" value="{{ source_setting.lock_version }}"><input type="hidden" name="page_batch" value="{{ page_batch }}"><input type="hidden" name="channel" value="{{ channel }}"><button type="submit">รีเฟรชข้อมูล</button></form>{% else %}<a class="button secondary" href="{% url 'import_settings' %}">ตั้งค่า URL นำเข้า</a>{% endif %}</div></div>
 
-<section class="panel"><div class="panel-header"><div><h2>รายการวันนี้ของ {{ selected_user.display_name }}</h2>{% if preview %}<span class="muted">{{ preview.sheet_title }} · ข้อมูลฐานอัปเดตเมื่อ {{ preview.read_at }}</span>{% endif %}</div><span class="badge badge-green">DATABASE</span></div>
+<nav class="source-tabs" aria-label="ประเภทประกาศ"><a href="{% url 'sources_page' %}"{% if channel == 'PID' %} aria-current="page"{% endif %}>PID</a><a href="{% url 'sources_page' %}?channel=TTS"{% if channel == 'TTS' %} aria-current="page"{% endif %}>TTS</a></nav>
+<section class="panel" aria-label="รายการ {{ channel }}"><div class="panel-header"><div><h2>รายการ {{ channel }} วันนี้ของ {{ selected_user.display_name }}</h2>{% if preview %}<span class="muted">{{ preview.sheet_title }} · ข้อมูลฐานอัปเดตเมื่อ {{ preview.read_at }}</span>{% endif %}</div><span class="badge badge-green">DATABASE</span></div>
 {% if preview and preview.rows %}
   <p class="muted">พบ {{ preview.rows|length }} รายการจากฐานข้อมูล · แถวล่าสุดอยู่บนสุด</p>
-  <div class="table-scroll"><table class="preview-table"><thead><tr><th>แถว</th>{% for header in preview.headers %}<th>{{ header }}</th>{% endfor %}<th>ตรวจเลขขบวนกับสาย</th><th>Google Sheets</th></tr></thead><tbody>
-  {% for row in preview.rows %}<tr>
-    <td><strong class="row-number{% if row.route_check.status == 'mismatch' %} row-number-error{% endif %}"{% if row.route_check.status == 'mismatch' %} title="{{ row.route_check.detail }}" aria-label="แถว {{ row.row_number }} สายไม่ตรงกับ masterdata"{% endif %}>{{ row.row_number }}</strong></td>
-    {% for cell in row.display_cells %}<td class="source-text{% if cell.column == 'E' %} pid-cell{% endif %}">{{ cell.value|default:"—"|linebreaksbr }}</td>{% endfor %}
-    <td class="route-result"><span class="badge {% if row.route_check.status == 'match' %}badge-green{% elif row.route_check.status == 'mismatch' %}badge-red{% elif row.route_check.status == 'ambiguous' or row.route_check.suggestion %}badge-amber{% endif %}">{{ row.route_check.label }}</span><small>{{ row.route_check.detail }}</small></td>
-    <td><a class="button secondary row-source-link" href="{{ row.source_url }}" target="_blank" rel="noopener noreferrer" aria-label="เปิดแถว {{ row.row_number }} ใน Google Sheets">ดูในชีต ↗</a></td>
-  </tr>{% if row.route_check.suggestion %}<tr class="route-advice"><td colspan="10"><strong>แถว {{ row.row_number }}:</strong> {{ row.route_check.suggestion }} <a href="{{ row.source_url }}" target="_blank" rel="noopener noreferrer">เปิดแถวนี้ในชีต ↗</a></td></tr>{% endif %}{% endfor %}
-  </tbody></table></div>
-  <p class="muted">หาก Google Sheets ซ่อนแถวด้วยตัวกรอง ให้ปิดตัวกรองในชีตเพื่อเห็นแถวที่เปิดจากลิงก์</p>
-{% elif preview %}<div class="empty" role="status">ยังไม่มีการบันทึกของ {{ selected_user.display_name }} ในวันที่ {{ today_label }}</div>
+  {% include "source_rows.html" with rows=preview.rows headers=preview.headers allow_cause_confirmation=True %}
+{% elif preview %}<div class="empty" role="status">ยังไม่มีการบันทึก {{ channel }} ของ {{ selected_user.display_name }} ในวันที่ {{ today_label }}</div>
 {% else %}<div class="empty" role="status">ยังไม่มีข้อมูลจาก URL นี้ในฐานข้อมูล</div>{% endif %}</section>
-<script src="{% static 'source_refresh.js' %}?v=20261021" defer></script>
+{% include "translation_modal.html" %}
+<script src="{% static 'source_refresh.js' %}?v=20261117-modal" defer></script>
 {% endblock %}

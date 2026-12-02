@@ -57,12 +57,12 @@ def accepted_at_cutoff(employee, start, end, cutoff):
 
 
 def _record(revision):
+    from app.imports.schema import channel_config, snapshot_columns
     snapshot = revision.source_snapshot
     cells = snapshot.formatted_cells
-    text_col = "E" if revision.channel == "PID" else "N"
-    time_col = "F" if revision.channel == "PID" else "O"
-    sequence_col = "C" if revision.channel == "PID" else "M"
-    delay = cells.get("P") if revision.channel == "TTS" else None
+    config = channel_config(revision.channel, snapshot_columns(snapshot))
+    text_col, time_col, sequence_col = config["text"], config["time"], config["sequence"]
+    delay = cells.get(config["delay"]) if revision.channel == "TTS" else None
     delay_text = str(delay).strip() if delay is not None else ""
     return {
         "revision_id": str(revision.id), "logical_id": str(revision.logical_record_id),

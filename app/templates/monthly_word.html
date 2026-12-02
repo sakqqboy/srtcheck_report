@@ -1,0 +1,60 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}รายงาน Word รายบุคคล — srtcheck_report{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'monthly_report.css' %}?v=2"><link rel="stylesheet" href="{% static 'monthly_word.css' %}?v=3"><script src="{% static 'monthly_word.js' %}?v=2" defer></script>{% endblock %}
+{% block content %}
+<div class="monthly-report monthly-word">
+  <a href="{% url 'monthly_report' %}?month={{ month_value }}&amp;recorder={{ recorder|urlencode }}">← รายงานประจำเดือน</a>
+  <div class="mr-heading"><div><span class="mr-eyebrow">MONTHLY WORD REPORT</span><h1>รายงาน Word รายบุคคล</h1><p>สรุป PID ตามสายและสาเหตุ พร้อมรายละเอียด PID / TTS แยกตามวันและผลัด</p></div><div class="mr-period"><strong>{{ label }}</strong><span>แบบฟอร์มที่กำหนด · 2 ส่วน</span></div></div>
+  <form method="get" class="mr-filter" id="word-filter">
+    <label for="word-month">เดือนรายงาน<select name="month" id="word-month">{% for option in months %}<option value="{{ option.value }}" {% if month_value == option.value %}selected{% endif %}>{{ option.label }}</option>{% endfor %}</select></label>
+    <label for="word-recorder">ผู้บันทึกที่มีข้อมูลในเดือนนี้<select name="recorder" id="word-recorder"><option value="">เลือกผู้บันทึก</option>{% for name in names %}<option {% if recorder == name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <button type="submit">แสดงตัวอย่าง</button>
+  </form>
+  <p class="mr-muted">รายชื่อแสดงตามเดือนที่เลือก · ใช้ทุกแถวจากชีตตามข้อมูลที่อ่านไว้</p>
+  {% if error %}<p class="mw-error" role="alert">{{ error }}</p>{% endif %}
+  {% if not capture %}<div class="mr-empty">ยังไม่มีชุดข้อมูลของ {{ label }}</div>{% elif not recorder %}
+  <div class="mr-empty">เลือกผู้บันทึกเพื่อดูยอดสรุปและสร้างรายงาน Word<br><small>หนึ่งไฟล์ต่อหนึ่งคน ตามข้อมูลของเดือนที่เลือก</small></div>
+  {% else %}
+  <form method="post" action="{% url 'monthly_word_generate' %}" id="word-form" data-preview-url="{% url 'monthly_word_preview' %}">
+    {% csrf_token %}<input type="hidden" name="month" value="{{ month_value }}"><input type="hidden" name="recorder" value="{{ recorder }}"><input type="hidden" name="capture" value="{{ capture.id }}"><input type="hidden" name="schedule_revision" value="{{ shift_schedule.revision_id|default:'' }}">
+    <section class="mr-section">
+      <div class="mr-section-title"><h2>{{ recorder }} <span class="mw-name">{{ full_name }}</span></h2><span>แท็บ {{ capture.title }} · อ่านเมื่อ {{ capture.read_at|date:'d/m/Y H:i' }} น.</span></div>
+      <label class="mw-name-field" for="full-name">ชื่อจริงที่ใส่ในรายงาน<input id="full-name" name="full_name" value="{{ full_name }}" maxlength="255" required {% if name_fixed %}readonly{% endif %}></label>
+      {% if not name_fixed %}<p class="mr-muted">ชื่อนี้ยังไม่มีชื่อจริงที่กำหนดไว้ กรุณากรอกชื่อจริงก่อนสร้างรายงาน</p>{% endif %}
+      <div class="mr-kpis mw-kpis"><article><span>ประกาศ PID</span><strong>{{ pid }}<small>รายการ</small></strong></article><article><span>แจ้งเหตุ TTS</span><strong>{{ tts }}<small>รายการ</small></strong></article><article><span>วันที่มีข้อมูล</span><strong>{{ days|length }}<small>วัน</small></strong></article></div>
+      <p class="mr-muted">{% if current %}ข้อมูลระหว่างเดือน · {% endif %}คงทุกรายการตามต้นทาง ไม่กรองรายการออกจากช่วงเวลาที่ผลัดซ้อนกัน ไม่ตัดรายการซ้ำอัตโนมัติ</p>
+      {% if excluded %}<p class="mw-error">แถวที่ไม่รวมเพราะวันที่ใช้ไม่ได้: อ่านวันที่ไม่ได้ {{ excluded.unknown_date|default:0 }} · นอกเดือน {{ excluded.outside_month|default:0 }} · วันที่ยังไม่ถึง {{ excluded.future_date|default:0 }} แถว</p>{% endif %}
+    </section>
+    <section class="mr-section">
+      <div class="mr-section-title"><h2>1. สรุป PID แยกสาเหตุและสาย</h2><span>ยอดจากข้อมูลของ {{ recorder }} เท่านั้น</span></div>
+      <div class="mr-panel mr-table-wrap"><table><thead><tr><th>สาเหตุล่าช้า</th>{% for route in route_headers %}<th>{{ route }}</th>{% endfor %}<th>รวม</th></tr></thead><tbody>{% for row in summary_rows %}<tr><th>{{ row.code }}. {{ row.label }}</th>{% for value in row.values %}<td>{{ value }}</td>{% endfor %}<td><strong>{{ row.total }}</strong></td></tr>{% endfor %}<tr class="mr-highlight"><th>รวมที่จัดกลุ่มได้</th>{% for value in totals %}<td>{{ value }}</td>{% endfor %}<td><strong>{{ classified_pid }}</strong></td></tr></tbody></table></div>
+      {% if unclassified_pid %}<p class="mw-error">PID อีก {{ unclassified_pid }} รายการไม่มีสาเหตุหรือสายที่จัดเข้าตารางได้ ระบบยังคงแสดงรายการเหล่านี้ครบในส่วนที่ 2</p>{% endif %}
+    </section>
+    <section class="mr-section">
+      <div class="mr-section-title" id="word-detail-heading"><h2>2. รายละเอียด PID และ TTS ตามผลัด</h2><span>หัวผลัดและข้อมูล 7 คอลัมน์ตรงกับไฟล์ Word</span></div>
+      <p>{% if shift_schedule %}เติมผลัดจากตารางประจำเดือนฉบับที่ {{ shift_schedule.version }} แล้ว{% else %}ยังไม่มีตารางผลัดประจำเดือนของผู้บันทึกนี้{% endif %} · <a href="{% url 'shift_schedule' %}?month={{ month_value }}">ดูตารางผลัด</a></p>
+      <details class="mw-assignment-settings"><summary>ปรับผลัดสำหรับรายงาน / ตรวจต้นทาง</summary>
+      <div class="mw-shift-legend">{% for number,time in shifts %}<div><strong>ผลัดที่ {{ number }}{% if number == '4' %} · ผู้คุม/ตรวจ{% endif %}</strong><span>{{ time }}</span></div>{% endfor %}</div>
+      <p>เลือกผลัดของแต่ละวันได้ และเปิด “ปรับรายรายการ” หากมีการเปลี่ยนผลัดในวันเดียวกัน ผู้คุม/ตรวจสามารถเลือกผลัด 1–3 เมื่อทำหน้าที่ผู้บันทึกได้</p>
+      <p class="mr-muted">ยึดวันที่ตามชีต ไม่ย้ายวันที่หลังเที่ยงคืน ไม่ใช้เวลาเหลื่อมกันเพื่อตัดรายการออก หากยังไม่เลือกจะแสดง “ยังไม่ระบุผลัด” และยังรวมข้อมูลครบ</p>
+      <div class="mr-panel mw-days">
+        {% for day in days %}<div class="mw-day">
+          <div class="mw-day-heading"><div><strong>{{ day.label }}</strong><span>PID {{ day.pid }} · TTS {{ day.tts }} รายการ</span>{% if day.shift == '0' %}<span class="mw-error">ตารางระบุวันหยุดแต่มีข้อมูลบันทึก รายการยังอยู่ครบ เลือกผลัดที่ทำงานจริงก่อนออกฉบับใช้งาน</span>{% endif %}</div><label for="shift-{{ day.value }}">ผลัดของวันนี้<select id="shift-{{ day.value }}" name="shift_{{ day.value }}"><option value="">ยังไม่ระบุผลัด</option><option value="0" {% if day.shift == '0' %}selected{% endif %}>0 · วันหยุดตามตาราง (ยังไม่ระบุผลัดที่บันทึก)</option>{% for number,time in shifts %}<option value="{{ number }}" {% if day.shift == number %}selected{% endif %}>ผลัด {{ number }} · {{ time }}{% if number == '4' %} · ผู้คุม/ตรวจ{% endif %}</option>{% endfor %}</select></label></div>
+          <details><summary>ปรับรายรายการ / ดูข้อมูล {{ day.records|length }} รายการ</summary><div class="mr-table-wrap"><table class="mw-records"><thead><tr><th>ต้นทาง</th><th>เวลา</th><th>ข้อความ</th><th>ผลัดเฉพาะรายการ</th></tr></thead><tbody>{% for record in day.records %}<tr><td><a href="{{ record.url }}" target="_blank" rel="noopener noreferrer">{{ record.channel }} · {{ record.cell }}</a></td><td>{{ record.raw_time|default:'ไม่ระบุ' }}</td><td><details><summary>{{ record.text|truncatechars:100 }}</summary><p>{{ record.text }}</p></details></td><td><select aria-label="ผลัดของ {{ record.channel }} แถว {{ record.row }}" name="record_{{ record.key }}"><option value="">ใช้ผลัดของวันนี้</option>{% for number,time in shifts %}<option value="{{ number }}" {% if record.override == number %}selected{% endif %}>ผลัด {{ number }} · {{ time }}</option>{% endfor %}<option value="unknown" {% if record.override == 'unknown' %}selected{% endif %}>ยังไม่ระบุผลัด</option></select></td></tr>{% endfor %}</tbody></table></div></details>
+        </div>{% endfor %}
+      </div>
+      <button type="button" id="word-preview-refresh">อัปเดตตัวอย่างรายงาน</button>
+      </details>
+      <p id="word-preview-status" role="status" aria-live="polite">ตัวอย่างด้านล่างใช้ผลัดและข้อมูลเดียวกับไฟล์ส่งออก</p>
+      <p class="mr-muted">เลขประกาศเริ่มที่ 1 ทุกวัน · จัดคำและช่องว่าง พร้อมลบไอคอน/อีโมจิสำหรับรายงาน · ตรวจข้อความต้นฉบับได้ในแผงด้านบน</p>
+      <div id="word-detail-preview" aria-busy="false">{% include 'monthly_word_details.html' %}</div>
+    </section>
+    <div class="mw-generate"><div><strong>สร้างรายงานของ {{ recorder }} · {{ label }}</strong><span>ใส่ชื่อจริงและข้อมูลทั้ง 2 ส่วนตามแบบฟอร์ม Word</span></div><button type="submit" id="word-generate" {% if preview_error %}disabled{% endif %}>สร้างรายงาน Word</button></div>
+  </form>
+  <section id="word-history" class="mr-section"><div class="mr-section-title"><h2>ประวัติรายงานที่สร้าง</h2><span>ดาวน์โหลดฉบับเดิมได้โดยข้อมูลไม่เปลี่ยน</span></div>
+    <div class="mr-panel mr-table-wrap"><table><thead><tr><th>สร้างเมื่อ</th><th>ชื่อในรายงาน</th><th>PID / TTS</th><th>ผลัด</th><th>ไฟล์</th></tr></thead><tbody>{% for report in history %}<tr><td>{{ report.generated_at|date:'d/m/Y H:i' }} น.</td><td>{{ report.full_name }}</td><td>{{ report.manifest.pid }} / {{ report.manifest.tts }}</td><td>{% if report.manifest.unassigned_records %}ยังไม่ระบุ {{ report.manifest.unassigned_records }} รายการ{% else %}ระบุครบ{% endif %}</td><td>{% if report.layout_valid %}<a href="{% url 'monthly_word_download' report.id %}">ดาวน์โหลด Word · {{ report.id|stringformat:'s'|slice:':8' }}</a>{% else %}ฉบับทดสอบก่อนแก้หัววันที่ กรุณาใช้ฉบับใหม่{% endif %}</td></tr>{% empty %}<tr><td colspan="5">ยังไม่มีรายงานของผู้บันทึกและเดือนนี้</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+

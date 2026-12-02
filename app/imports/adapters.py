@@ -1,21 +1,23 @@
 """Read-only source adapters. Live Google access belongs to a later phase."""
 
+import csv
+import io
 import json
 import os
 import re
 from dataclasses import dataclass
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from itertools import groupby
 from pathlib import Path
 from typing import Protocol
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import requests
 
 from django.conf import settings
 from django.utils import timezone
 
-GOOGLE_IMPORT_COLUMNS = "ABCDEFGH"
+from .schema import GOOGLE_IMPORT_COLUMNS, GOOGLE_READ_COLUMNS
 
 
 @dataclass(frozen=True)
@@ -61,6 +63,22 @@ class SheetsUnavailable(Exception):
     pass
 
 
+def read_csv_export(spreadsheet_id, sheet_id, cell_range=None):
+    url = f"https://docs.google.com/spreadsheets/d/{quote(spreadsheet_id, safe='')}/export"
+    params = {"format": "csv", "gid": sheet_id}
+    if cell_range:
+        params["range"] = cell_range
+    try:
+        response = requests.get(url, params=params, timeout=45)
+        response.raise_for_status()
+        if not response.headers.get("Content-Type", "").lower().startswith("text/csv") or len(response.content) > 20_000_000:
+            raise SheetsUnavailable("Google Sheets ไม่ส่งไฟล์ CSV ของแท็บที่เลือก")
+        lines = list(csv.reader(io.StringIO(response.content.decode("utf-8-sig"), newline=""), strict=True))
+    except (requests.RequestException, UnicodeError, csv.Error) as exc:
+        raise SheetsUnavailable("อ่าน CSV ล่าสุดจาก Google Sheets ไม่สำเร็จ") from exc
+    return response, lines
+
+
 class GvizSheetsReader:
     """Read the link-accessible sheet through its read-only web data endpoint.
 
@@ -79,6 +97,7 @@ class GvizSheetsReader:
         self.spreadsheet_id = spreadsheet_id
         self.sheet_id = source.sheet_id
         self.previous_batch = previous_batch
+        self.sheet_title = previous_batch.mapping.sheet_title_observed if previous_batch else f"แท็บ {self.sheet_id}"
         self.target_date = target_date
         self.selected_actor = selected_actor
         self.refreshed_row_numbers = set()
@@ -88,7 +107,7 @@ class GvizSheetsReader:
         try:
             response = requests.get(
                 self.base_url,
-                params={"gid": self.sheet_id, "range": f"A{start}:H{end}", "headers": 0, "tqx": "out:json"},
+                params={"gid": self.sheet_id, "range": f"A{start}:O{end}", "headers": 0, "tqx": "out:json"},
                 timeout=45,
             )
             response.raise_for_status()
@@ -100,8 +119,8 @@ class GvizSheetsReader:
             if payload.get("status") != "ok":
                 raise ValueError("Google returned a data error")
             table = payload.get("table") or {}
-            if len(table.get("cols", [])) > 8:
-                raise ValueError("Expected at most eight sheet columns")
+            if len(table.get("cols", [])) > len(GOOGLE_READ_COLUMNS):
+                raise ValueError("Unexpected source column count")
             rows = table.get("rows", [])
             if not isinstance(rows, list) or len(rows) > end - start + 1:
                 raise ValueError("Invalid source row count")
@@ -126,10 +145,11 @@ class GvizSheetsReader:
 
     def _decode_row(self, row_number, row):
         cells = row.get("c") or []
-        if len(cells) > 8:
+        if len(cells) > len(GOOGLE_READ_COLUMNS):
             raise SheetsUnavailable("Google Sheets ส่งจำนวนคอลัมน์ไม่ถูกต้อง")
         raw, formatted = {}, {}
-        for index, column in enumerate(GOOGLE_IMPORT_COLUMNS):
+        for column in GOOGLE_IMPORT_COLUMNS:
+            index = ord(column) - ord("A")
             value, display = self._decode_cell(cells[index] if index < len(cells) else None)
             if value is not None:
                 raw[column] = value
@@ -159,57 +179,62 @@ class GvizSheetsReader:
         middle = (start + end) // 2
         return {**self._exact_range(start, middle), **self._exact_range(middle + 1, end)}
 
+    def _operator_row_numbers(self):
+        from .selection import matches_operator_day
+
+        # CSV retains physical row positions, including internal blank lines.
+        response, lines = read_csv_export(self.spreadsheet_id, self.sheet_id, "A9:B")
+        if (not lines or lines[0] != ["ชื่อ", "วัน/เดือน/ปี"] or len(lines) > 100_000 - 8
+                or any(len(line) > 2 for line in lines)):
+            raise SheetsUnavailable("ตรวจพิกัดคอลัมน์ชื่อและวันที่ของแท็บที่เลือกไม่ได้")
+        if self.previous_batch is None:
+            disposition = response.headers.get("Content-Disposition", "")
+            filename = re.search(r"filename\*=UTF-8''([^;]+)", disposition, re.IGNORECASE)
+            # Sheets exports a filename of the form "<workbook> - <tab>.csv".
+            parts = unquote(filename[1]).removesuffix(".csv").split(" - ") if filename else []
+            if len(parts) == 2 and parts[1]:
+                self.sheet_title = parts[1]
+        return {
+            number for number, line in enumerate(lines[1:], 10)
+            if matches_operator_day(dict(zip("AB", line)), self.selected_actor, self.target_date)
+        }
+
+    def _read_selected_rows(self, numbers):
+        rows = {}
+        for _, group in groupby(enumerate(sorted(numbers)), key=lambda item: item[1] - item[0]):
+            block = [number for _, number in group]
+            rows.update(self._exact_range(block[0], block[-1]))
+        return rows
+
     def _scan_from_existing(self):
         from .latest import latest_row_snapshots
         from .selection import matches_operator_day
 
         old_rows = latest_row_snapshots(self.spreadsheet_id, self.sheet_id)
-        max_row = max(old_rows, default=9)
-        today_rows = [
+        known_numbers = {
             n for n, row in old_rows.items()
-            if self.selected_actor is not None and matches_operator_day(row.formatted_cells, self.selected_actor, self.target_date)
-        ]
-        start = min(today_rows) if today_rows else max(10, max_row)
-        next_start = max_row + 1
-        first_end = min(next_start + 24, 100_000)
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            known_future = pool.submit(self._exact_range, start, max_row) if start <= max_row else None
-            new_future = pool.submit(self._exact_range, next_start, first_end)
-            refreshed = known_future.result() if known_future else {}
-            new_rows = new_future.result()
-        refreshed.update(new_rows)
-        if not new_rows or max(new_rows) < first_end - 10:
-            next_start = 100_001
-        else:
-            next_start = first_end + 1
-        while next_start <= 100_000:
-            end = min(next_start + 24, 100_000)
-            new_rows = self._exact_range(next_start, end)
-            refreshed.update(new_rows)
-            if not new_rows or max(new_rows) < end - 10:
-                break
-            next_start = end + 1
-        missing_known = set(today_rows) - set(refreshed)
-        if missing_known:
-            raise SheetsUnavailable("Google Sheets ไม่ส่งข้อมูลบางแถวของผู้บันทึกที่เลือก อาจมีตัวกรองซ่อนแถวอยู่")
-        if any(not matches_operator_day(refreshed[n]["formatted_cells"], self.selected_actor, self.target_date) for n in today_rows):
-            raise SheetsUnavailable("ชื่อผู้บันทึกหรือวันที่ของแถววันนี้เปลี่ยน กรุณาตรวจแถวนั้นใน Google Sheets")
-        selected_rows = {
-            n: row for n, row in refreshed.items()
-            if matches_operator_day(row["formatted_cells"], self.selected_actor, self.target_date)
+            if matches_operator_day(row.formatted_cells, self.selected_actor, self.target_date)
         }
+        numbers = self._operator_row_numbers()
+        if known_numbers - numbers:
+            raise SheetsUnavailable("ชื่อผู้บันทึกหรือวันที่ของแถววันนี้เปลี่ยน หรือ Google Sheets ไม่ส่งแถวเดิม กรุณาตรวจในชีต")
+        selected_rows = self._read_selected_rows(numbers)
+        if selected_rows.keys() != numbers:
+            raise SheetsUnavailable("Google Sheets ไม่ส่งข้อมูลบางแถวของผู้บันทึกที่เลือก อาจมีตัวกรองซ่อนแถวอยู่")
+        if any(not matches_operator_day(row["formatted_cells"], self.selected_actor, self.target_date) for row in selected_rows.values()):
+            raise SheetsUnavailable("ชื่อผู้บันทึกหรือวันที่เปลี่ยนระหว่างอ่าน กรุณาลองใหม่")
         self.refreshed_row_numbers = set(selected_rows)
         changed_numbers = []
         for n, row in selected_rows.items():
             old = old_rows.get(n)
-            if old is None or any(
+            if old is None or old.batch.coverage.get("columns") != GOOGLE_IMPORT_COLUMNS or any(
                 row["cells"].get(col) != old.raw_cells.get(col)
                 or row["formatted_cells"].get(col, "") != old.formatted_cells.get(col, "")
                 for col in GOOGLE_IMPORT_COLUMNS
             ):
                 changed_numbers.append(n)
         if changed_numbers:
-            verification = self._exact_range(min(changed_numbers), max(changed_numbers))
+            verification = self._read_selected_rows(changed_numbers)
             if any(n not in verification for n in changed_numbers):
                 raise SheetsUnavailable("Google Sheets ไม่ส่งแถวที่เพิ่งเปลี่ยน กรุณาลองใหม่")
             for n in changed_numbers:
@@ -226,11 +251,9 @@ class GvizSheetsReader:
         if 9 not in header_rows:
             raise SheetsUnavailable("อ่านหัวคอลัมน์ของ Google Sheets ไม่ได้")
         headers = {column: header_rows[9]["formatted_cells"].get(column, "") for column in GOOGLE_IMPORT_COLUMNS}
-        if self.previous_batch is None:
-            raise SheetsUnavailable("ยังไม่มีข้อมูลฐานของชีตเดือนนี้สำหรับตรวจแถวที่เปลี่ยน")
         rows = self._scan_from_existing()
         return TabData(
-            self.spreadsheet_id, sheet_id, self.previous_batch.mapping.sheet_title_observed,
+            self.spreadsheet_id, sheet_id, self.sheet_title,
             headers, rows, columns=GOOGLE_IMPORT_COLUMNS, full_scan=False,
             fresh_row_numbers=frozenset(self.refreshed_row_numbers),
         )
@@ -296,14 +319,14 @@ class GoogleSheetsReader:
         if tab["row_count"] > 100_000:
             raise ValueError("Sheet exceeds configured local scan limit")
         title = tab["title"]
-        header_values = self._values(title, "A9:H9", "FORMATTED_VALUE")
-        headers = {col: str(header_values[0][index]) if header_values and len(header_values[0]) > index else "" for index, col in enumerate(GOOGLE_IMPORT_COLUMNS)}
+        header_values = self._values(title, "A9:O9", "FORMATTED_VALUE")
+        headers = {col: str(header_values[0][index]) if header_values and len(header_values[0]) > index else "" for index, col in ((ord(col) - ord("A"), col) for col in GOOGLE_IMPORT_COLUMNS)}
         ranges = [(start, min(start + 499, tab["row_count"])) for start in range(10, tab["row_count"] + 1, 500)]
         rows = []
         raw_chunks = []
         formatted_chunks = []
         for start, end in ranges:
-            cell_range = f"A{start}:H{end}"
+            cell_range = f"A{start}:O{end}"
             raw_values = self._values(title, cell_range, "FORMULA")
             formatted_values = self._values(title, cell_range, "FORMATTED_VALUE")
             raw_chunks.append(raw_values)
@@ -316,13 +339,13 @@ class GoogleSheetsReader:
                     continue
                 rows.append({
                     "row_number": start + offset,
-                    "cells": {col: raw_line[index] for index, col in enumerate(GOOGLE_IMPORT_COLUMNS) if index < len(raw_line)},
-                    "formatted_cells": {col: formatted_line[index] for index, col in enumerate(GOOGLE_IMPORT_COLUMNS) if index < len(formatted_line)},
+                    "cells": {col: raw_line[index] for index, col in ((ord(col) - ord("A"), col) for col in GOOGLE_IMPORT_COLUMNS) if index < len(raw_line)},
+                    "formatted_cells": {col: formatted_line[index] for index, col in ((ord(col) - ord("A"), col) for col in GOOGLE_IMPORT_COLUMNS) if index < len(formatted_line)},
                     "read_at": read_at,
                 })
-        if self._values(title, "A9:H9", "FORMATTED_VALUE") != header_values:
+        if self._values(title, "A9:O9", "FORMATTED_VALUE") != header_values:
             raise SheetsUnavailable("Google Sheets header changed during scan")
         for (start, end), first_read, first_formatted in zip(ranges, raw_chunks, formatted_chunks):
-            if self._values(title, f"A{start}:H{end}", "FORMULA") != first_read or self._values(title, f"A{start}:H{end}", "FORMATTED_VALUE") != first_formatted:
+            if self._values(title, f"A{start}:O{end}", "FORMULA") != first_read or self._values(title, f"A{start}:O{end}", "FORMATTED_VALUE") != first_formatted:
                 raise SheetsUnavailable("Google Sheets changed during scan; retry")
         return TabData(self.spreadsheet_id, sheet_id, title, headers, rows, columns=GOOGLE_IMPORT_COLUMNS)

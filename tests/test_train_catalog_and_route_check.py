@@ -74,7 +74,8 @@ def test_import_page_orders_latest_row_first_links_exact_sheet_row_and_checks_ro
     assert [row["row_number"] for row in preview["rows"]] == [17, 13, 12, 11, 10]
     assert "วัน/เดือน/ปี" not in preview["headers"]
     assert [row["route_check"]["status"] for row in preview["rows"]] == ["unknown", "unknown", "ambiguous", "mismatch", "match"]
-    assert all("pid_review" not in row for row in preview["rows"])
+    assert [row["pid_review"]["status"] for row in preview["rows"]] == ["review", "unknown", "unknown", "mismatch", "partial"]
+    assert [row["pid_review"]["show"] for row in preview["rows"]] == [True, False, False, True, False]
     html = response.content.decode()
     assert "แสดงเฉพาะ ปอนด์ ผู้บันทึก" not in html
     assert "<th>ตรวจเลขขบวนกับสาย</th>" in html
@@ -86,7 +87,9 @@ def test_import_page_orders_latest_row_first_links_exact_sheet_row_and_checks_ro
     assert '<tr class="route-advice"><td colspan="10"><strong>แถว 17:</strong>' in html
     assert 'เปิดแถวนี้ในชีต ↗' in html
     assert "Train 39 delayed 30 min" in html
-    assert "ยังตรวจคำแปล" not in html and "คำแปลภาษาอังกฤษที่เสนอ" not in html
+    assert html.count("ผู้ช่วยตรวจศัพท์ รฟท.") == 2
+    assert "เลขขบวนในภาษาอังกฤษ (39) ไม่ตรงกับภาษาไทย (38)" in html
+    assert "คำแปลภาษาอังกฤษที่เสนอ" not in html
     assert "translation_copy.js" not in html
     assert 'aria-label="เปิดแถว 16 ใน Google Sheets"' not in html
     assert "ดูรายการวันนี้" not in html

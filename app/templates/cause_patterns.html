@@ -4,6 +4,29 @@
 {% block extra_head %}<link rel="stylesheet" href="{% static 'cause_patterns.css' %}?v=20261021-statistics">{% endblock %}
 {% block content %}
 <section class="card">
+  <h1>คลังสาเหตุความล่าช้า (master data ที่เสนอ)</h1>
+  <p>ฐานข้อมูล 01/01/69–23/10/69 จากแท็บ ม.ค.69 ถึง ต.ค.69; เริ่มตรวจรายการ 24/01/69 ตามวันที่เจ้าของระบบยืนยัน จึงเป็นการตรวจย้อนหลังด้วยข้อมูลที่เกิดภายหลังบางรายการ</p>
+  <p>สาเหตุไทยคือคำต่อจาก “เนื่องจาก” ถึงก่อนช่องว่างแรกใน E ส่วนคำแปลอังกฤษเก็บจากวลี “due to” เมื่อพบเท่านั้น รายการที่พบในหลายกลุ่มจะรอตรวจ ไม่เลือกกลุ่มด้วยความถี่</p>
+  <form method="post" action="{% url 'cause_patterns_collect_months' %}">{% csrf_token %}<button type="submit">รวบรวมข้อมูล 10 เดือนจาก Google Sheets</button></form>
+  <p class="cause-note">อ่านอย่างเดียว ไม่แก้ Google Sheets และไม่ยืนยันคำแปลหรือกลุ่มโดยอัตโนมัติ</p>
+  {% if baseline.tabs %}
+  <div class="cause-totals"><div><strong>{{ baseline.tabs|length }}</strong><span>แท็บที่อ่าน</span></div><div><strong>{{ baseline.observation_count }}</strong><span>แถวที่เก็บ</span></div><div><strong>{{ baseline.unique_causes }}</strong><span>สาเหตุไทยไม่ซ้ำ</span></div><div><strong>{{ baseline.conflicts|length }}</strong><span>สาเหตุพบหลายกลุ่ม</span></div></div>
+  <p>ตรวจย้อนหลังตั้งแต่ 24/01/69 ได้ {{ baseline.checked_rows }} แถว · ต้องตรวจทาน {{ baseline.review_count }} แถว</p>
+  {% if baseline.unknown_rows %}<p class="cause-note">มี {{ baseline.unknown_rows }} แถวที่วันที่/รหัส/สาเหตุยังอ่านไม่ครบ เก็บเหตุผลไว้ แต่ไม่ใช้จัดกลุ่มเมื่อข้อมูลไม่ครบ</p>{% endif %}
+  {% for group in baseline.groups %}<details><summary><strong>กลุ่ม {{ group.code }} — {{ group.label }}</strong> ({{ group.entries|length }} สาเหตุ)</summary>
+    <div class="table-scroll"><table><thead><tr><th>สาเหตุไทย</th><th>คำแปลอังกฤษที่พบใน E</th><th>จำนวนแถว</th><th>สถานะ</th></tr></thead><tbody>
+    {% for entry in group.entries %}<tr><td>{{ entry.cause_key }}<br><small><a href="{{ entry.example_url }}" target="_blank" rel="noopener noreferrer">{{ entry.example_label }} ↗</a></small></td><td>{% for variant in entry.english_variants %}{{ variant.text }} ({{ variant.count }}){% if not forloop.last %}<br>{% endif %}{% empty %}ยังไม่มีวลี due to ที่แยกได้{% endfor %}</td><td>{{ entry.evidence_count }}</td><td>{% if entry.status == 'confirmed' %}ผู้ใช้ยืนยัน{% else %}เสนอจากข้อมูลเดิม{% endif %}</td></tr>{% empty %}<tr><td colspan="4">ยังไม่มีสาเหตุ</td></tr>{% endfor %}
+    </tbody></table></div></details>{% endfor %}
+  {% if baseline.conflicts %}<h2>รายการที่พบในหลายกลุ่ม ต้องตรวจ</h2><p>จำนวนแถวเป็นหลักฐานการใช้เดิม ไม่ใช่คำตัดสินว่ากลุ่มใดถูก เมื่อดูต้นทางแล้วจึงเลือกกลุ่มเดียวและกดยืนยัน</p><ul>{% for entry in baseline.conflicts %}<li>{{ entry.cause_key }} — {% for group in entry.observed_groups %}กลุ่ม {{ group.code }} ({{ group.count }} แถว){% if not forloop.last %}, {% endif %}{% endfor %} · <a href="{{ entry.example_url }}" target="_blank" rel="noopener noreferrer">ดูตัวอย่าง {{ entry.example_label }} ↗</a>
+    <form method="post" action="{% url 'cause_patterns_resolve' entry.id %}">{% csrf_token %}<input type="hidden" name="expected_version" value="{{ entry.lock_version }}"><label>กลุ่มที่ตรวจแล้ว <select name="group_code" required><option value="">เลือกกลุ่ม</option>{% for group in entry.observed_groups %}<option value="{{ group.code }}">{{ group.code }} — พบ {{ group.count }} แถว</option>{% endfor %}</select></label><button type="submit">ยืนยันกลุ่มนี้</button></form>
+    </li>{% endfor %}</ul>{% endif %}
+  <h2>แถวที่ต้องตรวจทานตั้งแต่ 24/01/69</h2>
+  <p>แสดงครั้งละ 50 แถว; ถ้าสาเหตุพบในหลายกลุ่ม ยังไม่เลือกกลุ่มที่ถูกจากจำนวนครั้งเพียงอย่างเดียว</p>
+  <div class="table-scroll"><table><thead><tr><th>วันที่ / แถว</th><th>สาเหตุ</th><th>กลุ่มใน G</th><th>ผลตรวจ</th><th>ต้นทาง</th></tr></thead><tbody>{% for item in baseline.review_page %}<tr><td>{{ item.date|date:"d/m/Y" }} · {{ item.title }} แถว {{ item.row }}</td><td>{{ item.cause }}</td><td>{{ item.code }}</td><td>{{ item.status }}{% if item.suggested_code %}; แนะนำกลุ่ม {{ item.suggested_code }}{% endif %}</td><td><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">E{{ item.row }}/G{{ item.row }} · gid {{ item.sheet_id }} ↗</a><br><small>อ่าน {{ item.read_at|date:"d/m/Y H:i" }}</small></td></tr>{% empty %}<tr><td colspan="5">ไม่พบแถวที่ต้องตรวจทาน</td></tr>{% endfor %}</tbody></table></div>
+  {% if baseline.review_page.has_previous %}<a href="?review_page={{ baseline.review_page.previous_page_number }}">หน้าก่อน</a>{% endif %} หน้า {{ baseline.review_page.number }} จาก {{ baseline.review_page.paginator.num_pages }} {% if baseline.review_page.has_next %}<a href="?review_page={{ baseline.review_page.next_page_number }}">หน้าถัดไป</a>{% endif %}
+  {% endif %}
+</section>
+<section class="card">
   <h1>สถิติสาเหตุจากประกาศ</h1>
   <p>นำข้อความในคอลัมน์ E ตั้งแต่หลัง “เนื่องจาก” จนถึงก่อนคำว่า “Train” มาเทียบกับรหัสในคอลัมน์ G ความหมายรหัสมาจาก F3:G8 ของชีตที่อ่านในแต่ละรอบ</p>
   <p>การสั่งเก็บอ่านทุกแถวรายการของทุกผู้บันทึกจากชีตล่าสุด และไม่แก้ Google Sheets</p>

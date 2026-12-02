@@ -64,7 +64,7 @@ def _read_fresh_source(revision, reader=None):
         raw = {col: row["cells"].get(col) for col in tab.columns}
         observed = row.get("formatted_cells") or {}
         formatted = {col: "" if observed.get(col, raw[col]) is None else str(observed.get(col, raw[col])) for col in raw}
-        if review_hash(revision.channel, raw, formatted) == revision.content_hash:
+        if review_hash(revision.channel, raw, formatted, tab.columns) == revision.content_hash:
             matches.append(row)
     if len(matches) != 1:
         raise AcceptanceConflict("Source changed or identity is ambiguous; refresh")

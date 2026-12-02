@@ -1,0 +1,9 @@
+{% load static %}
+<dialog id="translation-modal" class="translation-modal" aria-labelledby="translation-modal-title">
+  <div class="translation-modal-heading"><h2 id="translation-modal-title">คำแปลแนะนำ</h2><button type="button" class="secondary" id="translation-modal-close" aria-label="ปิดคำแปลแนะนำ" autofocus>×</button></div>
+  <div hidden>{% csrf_token %}</div>
+  <p id="translation-modal-status" class="muted" role="status" aria-live="polite" hidden></p>
+  <div id="translation-modal-text" class="translation-modal-text" lang="en"></div>
+  <div class="translation-modal-actions"><button type="button" id="translation-modal-copy" disabled>คัดลอกคำแปล</button></div>
+</dialog>
+<script src="{% static 'source_translation.js' %}?v=20261117-modal" defer></script>

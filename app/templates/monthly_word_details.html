@@ -1,0 +1,11 @@
+{% if preview_error %}<p class="mw-error" role="alert">{{ preview_error }}</p>{% else %}
+{% for group in detail_groups %}
+<div class="mw-output-group mr-table-wrap">
+  <table class="mw-output-table" aria-label="{{ group.heading }}" data-day="{{ group.day }}" data-shift="{{ group.shift|default:'' }}">
+    <colgroup><col class="mw-col-count"><col class="mw-col-pid"><col class="mw-col-time"><col class="mw-col-route"><col class="mw-col-count"><col class="mw-col-tts"><col class="mw-col-time"></colgroup>
+    <thead><tr class="mw-output-columns">{% for heading in detail_headers %}<th scope="col">{{ heading }}</th>{% endfor %}</tr><tr class="mw-output-band"><th colspan="7">{{ group.heading }}</th></tr></thead>
+    <tbody>{% for row in group.rows %}<tr data-record-keys="{{ row.keys|join:' ' }}">{% for cell in row.cells %}<td{% if forloop.counter == 2 or forloop.counter == 6 %} class="mw-output-text"{% endif %}>{% for token in cell.tokens %}<span class="mw-word">{{ token }}</span>{% if not forloop.last %}<wbr>{% endif %}{% endfor %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% empty %}<p class="mr-muted">ยังไม่มีรายละเอียดของผู้บันทึกในเดือนนี้</p>{% endfor %}
+{% endif %}

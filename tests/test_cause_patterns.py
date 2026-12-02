@@ -41,7 +41,7 @@ def test_csv_reader_preserves_rows_after_empty_gap(monkeypatch):
         def raise_for_status(self):
             return None
 
-    monkeypatch.setattr("app.cause_patterns.services.requests.get", lambda *args, **kwargs: Response())
+    monkeypatch.setattr("app.imports.adapters.requests.get", lambda *args, **kwargs: Response())
     rows, digest = CsvSheetsReader("synthetic").read_all(91)
     assert len(rows) == 13 and not rows[11]["cells"] and rows[13]["cells"]["E"] == "เนื่องจาก เหตุสอง"
     assert len(digest) == 64

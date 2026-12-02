@@ -57,7 +57,8 @@ def test_monthly_url_switch_hides_previous_month_until_new_source_imported(clien
 
 
 @pytest.mark.django_db
-def test_chooser_header_and_logout_are_scoped_to_one_session(client):
+def test_chooser_header_and_logout_are_scoped_to_one_session(client, monkeypatch):
+    monkeypatch.setattr("app.imports.views.bangkok_today", lambda: date(2026, 11, 9))
     chooser = client.get(reverse("change_user"))
     names = [item.display_name for item in chooser.context["users"]]
     assert names == ["ปอนด์", "เจมส์", "ตั้ง", "บังนัน", "เคณ"]
@@ -68,7 +69,7 @@ def test_chooser_header_and_logout_are_scoped_to_one_session(client):
         assert browser.post(reverse("select_user"), {"employee_id": str(user.pk)}).url == reverse("sources_page")
     page = client.get(reverse("sources_page"))
     html = page.content.decode()
-    assert "นำเข้าข้อมูลจาก Google Sheet ของวันที่" in html and "ตุลาคม" in html
+    assert "นำเข้าข้อมูลจาก Google Sheet ของวันที่ 9 พฤศจิกายน 2569" in html
     assert "จัดการผู้ใช้งาน" in html and "ออกจากระบบ" in html
     assert f'href="{reverse("import_settings")}"' in html
     assert "URL สำหรับนำเข้าข้อมูล" not in html

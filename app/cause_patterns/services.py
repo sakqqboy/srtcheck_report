@@ -1,17 +1,14 @@
 """Read-only full-tab sampling, followed by one atomic manual capture."""
 
-import csv
 import hashlib
-import io
 import re
 import uuid
 from datetime import timedelta
 
-import requests
 from django.db import transaction
 from django.utils import timezone
 
-from app.imports.adapters import SheetsUnavailable
+from app.imports.adapters import read_csv_export
 from app.imports.latest import latest_row_snapshots
 from app.imports.models import ImportSourceSetting
 from app.imports.services import canonical_hash
@@ -63,23 +60,14 @@ class CsvSheetsReader:
         self.spreadsheet_id = spreadsheet_id
 
     def read_all(self, sheet_id):
-        url = f"https://docs.google.com/spreadsheets/d/{self.spreadsheet_id}/export"
-        try:
-            response = requests.get(url, params={"format": "csv", "gid": sheet_id}, timeout=45)
-            response.raise_for_status()
-            payload = response.content
-            if not response.headers.get("Content-Type", "").lower().startswith("text/csv") or len(payload) > 20_000_000:
-                raise CollectionConflict("Google Sheets ไม่ส่งไฟล์ CSV ของแท็บที่เลือก")
-            lines = list(csv.reader(io.StringIO(payload.decode("utf-8-sig"))))
-        except (requests.RequestException, UnicodeError, csv.Error) as exc:
-            raise SheetsUnavailable("อ่าน CSV ล่าสุดจาก Google Sheets ไม่สำเร็จ") from exc
+        response, lines = read_csv_export(self.spreadsheet_id, sheet_id)
         if not 9 <= len(lines) <= 100_000 or any(len(line) > 26 for line in lines):
             raise CollectionConflict("ขนาดหรือโครงสร้าง CSV ของชีตไม่ถูกต้อง")
         rows = {}
         for number, line in enumerate(lines, 1):
             cells = {chr(65 + index): value for index, value in enumerate(line) if value != ""}
             rows[number] = {"row_number": number, "cells": cells, "formatted_cells": cells.copy()}
-        return rows, hashlib.sha256(payload).hexdigest()
+        return rows, hashlib.sha256(response.content).hexdigest()
 
 
 def collect_latest(*, actor, expected_version, idempotency_key, reader_factory=CsvSheetsReader):

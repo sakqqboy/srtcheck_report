@@ -4,14 +4,15 @@ from django.urls import reverse
 from app.employees.services import local_users
 from app.imports.adapters import TabData
 from app.imports.history import announcement_number
-from app.imports.services import stage_tab
+from app.imports.services import required_headers, stage_tab
+from app.imports.schema import GOOGLE_IMPORT_COLUMNS, LEGACY_COLUMNS, channel_config
 
 
 HEADERS = {"A": "ชื่อ", "B": "วัน/เดือน/ปี", "C": "จำนวนประกาศ", "D": "เลขขบวน", "E": "PID", "F": "เวลาแจ้งประกาศ", "G": "G", "H": "สาย"}
 
 
-def stage_history_tab(spreadsheet_id, sheet_id, rows):
-    tab = TabData(spreadsheet_id, sheet_id, "ต.ค. 69", HEADERS, rows, columns="ABCDEFGH")
+def stage_history_tab(spreadsheet_id, sheet_id, rows, columns="ABCDEFGH"):
+    tab = TabData(spreadsheet_id, sheet_id, "ต.ค. 69", required_headers(columns), rows, columns=columns)
 
     class Reader:
         def read_tab(self, requested_sheet_id):
@@ -78,7 +79,7 @@ def test_my_records_groups_all_imported_months_by_gregorian_day_and_numeric_coun
     assert "oct-two" in html and "sep-one" not in html
     assert "other-user" not in html
     assert "บันทึกรวมทั้งหมด 3 วัน 6 รายการ" in html
-    assert 'href="?page=1"' in html and 'href="?page=3"' in html
+    assert 'href="?page=1&amp;channel=PID"' in html and 'href="?page=3&amp;channel=PID"' in html
 
     response = client.get(reverse("my_records"), {"page": "4"})
     assert response.context["page_obj"].number == 4
@@ -93,3 +94,46 @@ def test_my_records_groups_all_imported_months_by_gregorian_day_and_numeric_coun
     assert response.context["total_records"] == 1
     assert response.context["total_days"] == 1
     assert "oct-ten-new" not in response.content.decode()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("columns", [GOOGLE_IMPORT_COLUMNS, LEGACY_COLUMNS])
+def test_history_uses_shared_pid_tts_table_and_preserves_channel_on_paging(client, columns):
+    actor = next(user for user in local_users() if user.display_name == "ปอนด์")
+    config = channel_config("TTS", columns)
+    def tts(number, day, text, name="ปอนด์"):
+        return {"row_number": number, "cells": {
+            "A": name, "B": day, config["sequence"]: str(number), config["text"]: text,
+            config["time"]: "09:30", config["delay"]: "0",
+        }}
+    both = tts(12, "15/11/2026", "both-tts")
+    both["cells"].update({"C": "2", "E": "both-pid"})
+    stage_history_tab("history-channels", 44, [
+        row(10, "ปอนด์", "15/11/2026", "1", "pid-only"),
+        tts(11, "15/11/2026", "tts-only"), both,
+        tts(13, "15/11/2026", "other-user", "เจมส์"),
+        tts(14, "16/11/2026", "next-day-tts"),
+    ], columns)
+    client.post(reverse("select_user"), {"employee_id": str(actor.pk)})
+    pid = client.get(reverse("my_records"))
+    assert pid.context["channel"] == "PID"
+    assert [entry["row_number"] for entry in pid.context["page_obj"][0]["rows"]] == [10, 12]
+    assert "source_rows.html" in [template.name for template in pid.templates]
+    assert pid.content.decode().count('id="translation-modal"') == 1
+    assert 'data-translation-url=' in pid.content.decode()
+    assert "ดูคำแปลแนะนำ" in pid.content.decode()
+    assert 'class="source-tabs"' in pid.content.decode() and 'aria-current="page">PID' in pid.content.decode()
+    response = client.get(reverse("my_records"), {"channel": "TTS"})
+    records = response.context["page_obj"][0]["rows"]
+    assert response.context["total_records"] == 3 and response.context["total_days"] == 2
+    assert [entry["row_number"] for entry in records] == [11, 12]
+    assert [cell["column"] for cell in records[0]["display_cells"]] == list("A" + config["presence"])
+    assert records[0]["display_cells"][-1]["value"] == "0"
+    assert records[0]["source_url"].endswith(f"range={config['sequence']}11:{config['delay']}11")
+    assert records[0]["translation_url"].endswith("/TTS/")
+    html = response.content.decode()
+    assert "tts-only" in html and "pid-only" not in html and "other-user" not in html
+    assert "ตรวจเลขขบวนกับสาย" not in html and "tts-table" in html
+    assert 'name="channel" value="TTS"' in html and 'href="?page=2&amp;channel=TTS"' in html
+    next_page = client.get(reverse("my_records"), {"channel": "TTS", "page": "2"})
+    assert "next-day-tts" in next_page.content.decode() and "tts-only" not in next_page.content.decode()

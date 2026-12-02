@@ -4,7 +4,7 @@ from .models import SourceRowSnapshot
 
 
 def latest_row_snapshots(spreadsheet_id, sheet_id):
-    snapshots = SourceRowSnapshot.objects.select_related("batch__mapping").filter(
+    snapshots = SourceRowSnapshot.objects.select_related("batch__mapping", "batch__source").filter(
         batch__source__spreadsheet_id=spreadsheet_id,
         batch__sheet_id=sheet_id,
         batch__status="staged",

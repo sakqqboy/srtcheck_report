@@ -13,6 +13,7 @@ from app.imports.source_config import current_source
 from .models import CauseCollectionRun
 from .services import CollectionConflict, collect_latest
 from .statistics import build_statistics
+from .baseline import baseline_summary, collect_baseline, confirm_snapshot_cause, resolve_baseline_conflict, ConfirmationConflict
 
 
 def _ken(request):
@@ -32,6 +33,7 @@ def index(request):
     )
     return render(request, "cause_patterns.html", {
         "runs": runs, "latest": latest, "statistics": statistics,
+        "baseline": baseline_summary(page=request.GET.get("review_page", 1)),
         "codes": latest.master.codes.order_by("code") if latest else [],
         "source_setting": current_source(), "idempotency_key": uuid.uuid4(),
     })
@@ -50,5 +52,48 @@ def collect(request):
         else:
             messages.info(request, "คำสั่งนี้บันทึกแล้ว ไม่มีการสร้างข้อมูลซ้ำ")
     except (CollectionConflict, SheetsUnavailable, ValueError) as exc:
+        messages.error(request, str(exc))
+    return redirect("cause_patterns_index")
+
+
+@require_POST
+def collect_monthly_baseline(request):
+    _ken(request)
+    try:
+        result = collect_baseline()
+        messages.success(request, f"รวบรวม {result['tabs']} เดือน ได้ {result['entries']} สาเหตุ; ดูรายการและกลุ่มที่ขัดกันด้านล่าง")
+    except (CollectionConflict, SheetsUnavailable, ValueError) as exc:
+        messages.error(request, str(exc))
+    return redirect("cause_patterns_index")
+
+
+@require_POST
+def confirm_cause(request, snapshot_id):
+    if settings.APP_ENV != "dev":
+        raise Http404()
+    actor = selected_user(request)
+    if actor is None:
+        return redirect("change_user")
+    try:
+        entry = confirm_snapshot_cause(
+            snapshot_id=snapshot_id, actor=actor,
+            expected_version=request.POST.get("expected_version", ""),
+        )
+        messages.success(request, f"ยืนยันสาเหตุ “{entry.cause_key}” ในกลุ่ม {entry.group_code} แล้ว")
+    except (ConfirmationConflict, ValueError) as exc:
+        messages.error(request, str(exc))
+    return redirect("sources_page")
+
+
+@require_POST
+def resolve_conflict(request, entry_id):
+    actor = _ken(request)
+    try:
+        entry = resolve_baseline_conflict(
+            entry_id=entry_id, code_raw=request.POST.get("group_code"), actor=actor,
+            expected_version=request.POST.get("expected_version", ""),
+        )
+        messages.success(request, f"ยืนยันสาเหตุ “{entry.cause_key}” ให้อยู่กลุ่ม {entry.group_code} แล้ว")
+    except (ConfirmationConflict, ValueError) as exc:
         messages.error(request, str(exc))
     return redirect("cause_patterns_index")
