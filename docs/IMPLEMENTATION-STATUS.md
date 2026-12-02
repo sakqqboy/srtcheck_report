@@ -1069,3 +1069,10 @@ Regression ครอบคลุม CRUD cycle, ประวัติ SavedSheet
 - Local migration 0005 สำเร็จ, Django check ไม่มีปัญหา, makemigrations --check ไม่มีงานค้าง, JS syntax ผ่าน และ `/health/ready` เป็น ready
 - Chrome จริงเปิดมีนาคม → เมษายน แสดง inputs มกราคม 31 วัน PID 1,325/TTS 303; กุมภาพันธ์ 28 วัน PID 1,146/TTS 223; มีนาคม 31 วัน PID 1,420/TTS 260 เก็บ retrospective รวมและรายบุคคลสำเร็จ และแสดงประเมินย้อนหลังแล้ว 1 เดือน ผลคำนวณรวม PID 1,310.1 / TTS 254.3 รายการ และ TTS เฉลี่ย 68.9 นาที ตรวจพฤษภาคมใช้ครบ 5 เดือนจาก domain ข้อมูลจริงแล้ว
 - ข้อมูล PID ต้นปีที่ตรวจไม่มีค่านาที จึงยังแสดงสถิติ/ประมาณการนาที PID เป็นไม่ทราบ ไม่อนุมานนาทีจาก TTS เก็บภาพ `output/monthly-report-20261117/retrospective-march.jpg` เปิดตัวอย่างมีนาคมไว้ให้ลอง ไม่มีการอ่านชีตใหม่/แก้ต้นทาง/commit/deploy ในรอบนี้
+
+## 2026-12-02 — ซ่อนข้อความเมื่อรีเฟรชแล้วไม่มีรายการใหม่ (D-63)
+
+- ล้างข้อความสถานะเมื่อรีเฟรชสำเร็จโดยไม่มีรายการใหม่ และอัปเดตเวอร์ชันไฟล์ JavaScript ที่หน้าเว็บเรียกใช้
+- `node --test tests/test_source_refresh_client.js` ผ่าน 4 รายการ และ `python -m pytest -q tests/test_source_refresh.py` ผ่าน 2 รายการบน PostgreSQL ชั่วคราว
+- `python manage.py check` พบ 0 ปัญหา และ `/health/ready` ตอบ HTTP 200 พร้อมสถานะ ready เปิดหน้าแรก local ใน Chrome และตรวจว่าเซิร์ฟเวอร์ส่ง JavaScript เวอร์ชันใหม่
+- รอบนี้ใช้ฐานข้อมูลชั่วคราวและโหมด mock สำหรับตรวจ local การตรวจข้อมูลจริงจาก Google Sheets อยู่นอกขอบเขตของการเปลี่ยนข้อความ

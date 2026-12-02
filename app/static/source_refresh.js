@@ -29,7 +29,7 @@
       }
       status.textContent = result.accepted
         ? `บันทึกหรืออัปเดต ${result.accepted} รายการแล้ว · ตรวจอีกใน 3 นาที`
-        : "ตรวจข้อมูลล่าสุดแล้ว ยังไม่มีรายการใหม่ · ตรวจอีกใน 3 นาที";
+        : "";
     } catch (error) {
       status.textContent = `รีเฟรชไม่สำเร็จ: ${error.message} · จะลองอีกครั้งใน 3 นาที`;
     } finally {

@@ -42,6 +42,7 @@ test("opening and returning to the page checks today's source immediately", asyn
   await settle();
   assert.equal(page.requests.length, 1);
   assert.equal(page.requests[0].options.method, "POST");
+  assert.equal(page.status.textContent, "");
   assert.equal(page.interval.delay, 3 * 60 * 1000);
   page.document.hidden = true;
   page.listeners.visibilitychange();
